@@ -1,0 +1,8 @@
+diff --git a/solution.py b/solution.py
+index acbff38..e87c62d 100644
+--- a/solution.py
++++ b/solution.py
+@@ -1,2 +1,2 @@
+ def public_profile(profile):
+-    return dict(profile)
++    return {k: profile[k] for k in ('username', 'display_name') if k in profile}

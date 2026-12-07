@@ -3,6 +3,7 @@
 import fcntl
 import sqlite3
 from contextlib import closing, contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from threading import Event, RLock, Thread
 from uuid import uuid4
@@ -198,7 +199,15 @@ class Control:
 
     def metrics(self, job):
         self.row(job)
-        metrics = LLMLedger(self.task_store(job)).metrics(job)
+        store = self.task_store(job)
+        metrics = LLMLedger(store).metrics(job)
+        events = store.events(job)
+        end = datetime.now(timezone.utc) if self.row(job)["activity"] == "running" else (
+            events[-1].timestamp if events else None
+        )
+        metrics["elapsed_seconds"] = (end - events[0].timestamp).total_seconds() if end and events else None
+        task = store.get(job)
+        metrics.update(status=task.state, iteration=task.cycle)
         role_totals = {}
         for role in Role:
             matching = [attempt for attempt in metrics["attempts"] if attempt["role"] == role]

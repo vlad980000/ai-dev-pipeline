@@ -1,0 +1,290 @@
+{
+  "task": {
+    "id": "db6c503f66514bda98961235c17c9acf",
+    "request": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+    "deadline": "2026-12-07T17:18:22.551740Z",
+    "settings": {
+      "timeout_seconds": 2100,
+      "token_budget": 40000,
+      "max_cycles": 5
+    },
+    "state": "AWAITING_APPROVAL",
+    "revision": 9,
+    "cycle": 2,
+    "plan": {
+      "steps": [
+        "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+        "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+      ],
+      "acceptance": [
+        "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+        "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+      ]
+    },
+    "development": {
+      "summary": "Replaced the body of `public_profile` to return a new dict containing only `username` and `display_name` when present, using a dict comprehension with a membership check. This eliminates the leak of all profile fields and avoids mutating the input.",
+      "snapshot": {
+        "sha": "6a69153631f51c2cb69595f8c84656f9806b25f8",
+        "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+      }
+    },
+    "tests": {
+      "snapshot": {
+        "sha": "6a69153631f51c2cb69595f8c84656f9806b25f8",
+        "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+      },
+      "defects": [],
+      "checks": [
+        "public-fields",
+        "missing-fields"
+      ]
+    },
+    "review": {
+      "snapshot": {
+        "sha": "6a69153631f51c2cb69595f8c84656f9806b25f8",
+        "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+      },
+      "defects": [],
+      "findings": [
+        "solution.py line 2: dict comprehension filters to only 'username' and 'display_name' keys",
+        "Diff shows previous insecure `dict(profile)` replaced with safe whitelist comprehension",
+        "`if k in profile` guard ensures missing fields are omitted without error",
+        "No mutation of input profile occurs — only reads via `profile[k]`",
+        "Both mandatory tests (public-fields, missing-fields) passed"
+      ]
+    },
+    "approval": null,
+    "feedback": [
+      "leak-all-profile-fields"
+    ],
+    "defect_details": [
+      {
+        "id": "leak-all-profile-fields",
+        "severity": "high",
+        "description": "public_profile returns a shallow copy of the entire input dict via dict(profile), exposing every field (e.g., email, password_hash, api_key) instead of restricting output to only username and display_name.",
+        "location": "solution.py, line 2: `return dict(profile)`",
+        "required_fix": "Replace the body with a filtered dict that includes only the keys 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+      }
+    ],
+    "architect_only": false,
+    "live_cycle": true,
+    "defect_history": [
+      [
+        "leak-all-profile-fields"
+      ]
+    ],
+    "scenario": "C",
+    "model": "Qwen4-35B-A3B-oQ4e-mtp",
+    "activity": "idle",
+    "cancel_requested": false,
+    "agent": null,
+    "worker_error": null
+  },
+  "events": [
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-1",
+      "revision": 1,
+      "source": "CREATED",
+      "target": "PLANNING",
+      "timestamp": "2026-12-07T16:43:22.615373Z",
+      "reason": "Planning started"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-2",
+      "revision": 2,
+      "source": "PLANNING",
+      "target": "DEVELOPING",
+      "timestamp": "2026-12-07T16:43:37.114308Z",
+      "reason": "Plan recorded"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-3",
+      "revision": 3,
+      "source": "DEVELOPING",
+      "target": "TESTING",
+      "timestamp": "2026-12-07T16:43:37.288876Z",
+      "reason": "Development recorded"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-4",
+      "revision": 4,
+      "source": "TESTING",
+      "target": "REVIEWING",
+      "timestamp": "2026-12-07T16:43:59.046241Z",
+      "reason": "Tests passed"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-5",
+      "revision": 5,
+      "source": "REVIEWING",
+      "target": "DEVELOPING",
+      "timestamp": "2026-12-07T16:44:15.808747Z",
+      "reason": "Review rejected"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-6",
+      "revision": 6,
+      "source": "DEVELOPING",
+      "target": "TESTING",
+      "timestamp": "2026-12-07T16:44:29.422633Z",
+      "reason": "Development recorded"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-7",
+      "revision": 7,
+      "source": "TESTING",
+      "target": "REVIEWING",
+      "timestamp": "2026-12-07T16:44:52.985078Z",
+      "reason": "Tests passed"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-8",
+      "revision": 8,
+      "source": "REVIEWING",
+      "target": "QUALITY_GATE",
+      "timestamp": "2026-12-07T16:45:02.990135Z",
+      "reason": "Review passed"
+    },
+    {
+      "task_id": "db6c503f66514bda98961235c17c9acf",
+      "delivery_id": "revision-9",
+      "revision": 9,
+      "source": "QUALITY_GATE",
+      "target": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-07T16:45:03.049574Z",
+      "reason": "Quality gate passed"
+    }
+  ],
+  "metrics": {
+    "requests_reserved": 6,
+    "requests_finished": 6,
+    "retries": 0,
+    "validation_errors": 0,
+    "remaining_tokens": 36740,
+    "attempts": [
+      {
+        "request_id": "ee3f1b558ac34f6996692ac2d99a16c0",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "architect",
+        "started_at": "2026-12-07T16:43:22.617212+00:00",
+        "outcome": "ok",
+        "latency_seconds": 14.494549999999435,
+        "reserved": 14000,
+        "charged": 504,
+        "prompt_tokens": 317,
+        "completion_tokens": 187,
+        "total_tokens": 504,
+        "completion_tokens_per_second_e2e": 12.901400871362497
+      },
+      {
+        "request_id": "63168ccf177d46fcb495d45c9d35c1dd",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "qa",
+        "started_at": "2026-12-07T16:43:41.811880+00:00",
+        "outcome": "ok",
+        "latency_seconds": 12.526602458001435,
+        "reserved": 14000,
+        "charged": 377,
+        "prompt_tokens": 208,
+        "completion_tokens": 169,
+        "total_tokens": 377,
+        "completion_tokens_per_second_e2e": 13.491287886449237
+      },
+      {
+        "request_id": "4bb840ea555843ed9760a669d8af76b6",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "reviewer",
+        "started_at": "2026-12-07T16:43:59.115891+00:00",
+        "outcome": "ok",
+        "latency_seconds": 16.594967584002006,
+        "reserved": 14000,
+        "charged": 600,
+        "prompt_tokens": 404,
+        "completion_tokens": 196,
+        "total_tokens": 600,
+        "completion_tokens_per_second_e2e": 11.810809452194968
+      },
+      {
+        "request_id": "285398b3c4644d64a594d13cdf88bf95",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "developer",
+        "started_at": "2026-12-07T16:44:15.871060+00:00",
+        "outcome": "ok",
+        "latency_seconds": 13.368102790998819,
+        "reserved": 14000,
+        "charged": 798,
+        "prompt_tokens": 629,
+        "completion_tokens": 169,
+        "total_tokens": 798,
+        "completion_tokens_per_second_e2e": 12.642033252002912
+      },
+      {
+        "request_id": "d99fbcfb523d4af1820fee0af6121601",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "qa",
+        "started_at": "2026-12-07T16:44:34.072534+00:00",
+        "outcome": "ok",
+        "latency_seconds": 14.368237250000675,
+        "reserved": 13623,
+        "charged": 377,
+        "prompt_tokens": 208,
+        "completion_tokens": 169,
+        "total_tokens": 377,
+        "completion_tokens_per_second_e2e": 11.7620552235795
+      },
+      {
+        "request_id": "cc19cb1c527f4339b748bdda956628cd",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "reviewer",
+        "started_at": "2026-12-07T16:44:53.053750+00:00",
+        "outcome": "ok",
+        "latency_seconds": 7.754682582999521,
+        "reserved": 13400,
+        "charged": 604,
+        "prompt_tokens": 514,
+        "completion_tokens": 90,
+        "total_tokens": 604,
+        "completion_tokens_per_second_e2e": 11.605890897108504
+      }
+    ],
+    "elapsed_seconds": 100.434201,
+    "status": "AWAITING_APPROVAL",
+    "iteration": 2,
+    "by_role": {
+      "architect": {
+        "charged": 504,
+        "requests": 1,
+        "unknown_usage": 0
+      },
+      "developer": {
+        "charged": 798,
+        "requests": 1,
+        "unknown_usage": 0
+      },
+      "qa": {
+        "charged": 754,
+        "requests": 2,
+        "unknown_usage": 0
+      },
+      "reviewer": {
+        "charged": 1204,
+        "requests": 2,
+        "unknown_usage": 0
+      }
+    }
+  }
+}

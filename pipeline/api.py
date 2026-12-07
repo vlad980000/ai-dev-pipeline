@@ -10,12 +10,13 @@ from typing import Annotated, Literal
 
 import httpx
 import uvicorn
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .control import Control
+from . import timeline
 from .llm import OMLX_ENDPOINT
 from .models import Approval, Record, Settings
 from .policy import InvalidTransition
@@ -24,7 +25,7 @@ from .store import Busy
 BASE = Path(__file__).resolve().parents[1]
 ASSETS = BASE / "web"
 ID = re.compile(r"[0-9a-f]{32}")
-ARTIFACT = re.compile(r"(?:requirements\.txt|candidate\.diff|tools\.jsonl|(?:plan|summary|baseline|diff-error|development-\d+|tests-\d+|review-\d+)\.json)")
+ARTIFACT = re.compile(r"(?:requirements\.txt|candidate\.diff|tools\.jsonl|(?:plan|summary|baseline|diff-error|stage-\d+|development-\d+|tests-\d+|review-\d+)\.json)")
 REPLAY = re.compile(r"[A-C](?:-[a-z0-9-]+)?")
 ARTIFACT_LIMIT = 256 * 1024
 
@@ -166,6 +167,10 @@ def create_app(control: Control, operator_token: str, *, automation_token: str =
     @app.get("/tasks/{id}/events")
     def events(job: Annotated[str, Depends(task_id)], after: int = 0):
         return [event for event in control.task_store(job).events(job) if event.revision > after]
+
+    @app.get("/tasks/{id}/timeline")
+    def task_timeline(job: Annotated[str, Depends(task_id)], after: Annotated[int, Query(ge=0)] = 0):
+        return timeline.view(control, job, after, configured_origin)
 
     @app.get("/tasks/{id}/metrics")
     def metrics(job: Annotated[str, Depends(task_id)]):

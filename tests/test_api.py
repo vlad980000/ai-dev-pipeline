@@ -172,3 +172,26 @@ def test_operator_approval_and_repeated_delivery(control):
             assert client.post(f"/tasks/{job}/approve", headers=OPERATOR, json=value).json()["state"] == "COMPLETED"
         events = client.get(f"/tasks/{job}/events").json()
         assert sum(event["target"] == "COMPLETED" for event in events) == 1
+
+
+def test_timeline_cursor_reads_each_revision_and_gate_snapshot(control):
+    with client_for(control) as client:
+        job = create(client)
+        route = f"/tasks/{job}/timeline"
+        assert client.get(route).json()["stage"] == "pending"
+        assert client.get(route, params={"after": -1}).status_code == 422
+        client.post(f"/tasks/{job}/start", headers=OPERATOR).raise_for_status()
+        task = wait_for(client, job, lambda item: item["state"] == "AWAITING_APPROVAL")
+        cursor = 0
+        stages = []
+        while cursor < task["revision"]:
+            response = client.get(route, params={"after": cursor}).json()
+            assert response == client.get(route, params={"after": cursor}).json()
+            assert response["cursor"] == cursor + 1
+            assert response["event_id"] == f"{job}:{cursor + 1}"
+            stages.append(response["stage"])
+            cursor = response["cursor"]
+        assert stages == ["transition", "architect", "developer", "qa", "reviewer", "quality_gate"]
+        assert response["evidence"]["candidate"] == task["development"]["snapshot"]
+        assert not response["evidence"]["approval_recorded"]
+        assert client.get(route, params={"after": cursor}).json()["stage"] == "stopped"

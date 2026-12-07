@@ -4,7 +4,7 @@
   "active": false,
   "nodes": [
     {
-      "name": "Запуск оператором",
+      "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "parameters": {},
@@ -12,23 +12,10 @@
         0,
         0
       ],
-      "id": "ed64df84-937b-5da6-b840-58f3fe04c05c"
+      "id": "08866003-2f26-5bc3-91a9-c50848966b3c"
     },
     {
-      "name": "Идентификатор доставки",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "return [{json: {delivery: \"n8n-demo-C-v1\", scenario: \"C\", timeout_seconds: 2100}}];"
-      },
-      "position": [
-        240,
-        0
-      ],
-      "id": "f796930a-8548-5d0b-b326-f58d74a22099"
-    },
-    {
-      "name": "Поставить задачу",
+      "name": "Create Task",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "parameters": {
@@ -41,36 +28,41 @@
         "genericAuthType": "httpBearerAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({scenario: $json.scenario, timeout_seconds: $json.timeout_seconds}) }}",
+        "jsonBody": "={{ JSON.stringify({scenario:\"C\", timeout_seconds:2100}) }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Idempotency-Key",
-              "value": "={{ $json.delivery }}"
+              "value": "={{ \"n8n-live-c-\" + $execution.id }}"
             }
           ]
         }
       },
       "position": [
-        480,
+        230,
         0
       ],
-      "id": "72351966-c856-5e7e-a6bb-08a4eae59a83",
+      "id": "445b06a7-36f6-55ee-906b-913f7196a49f",
+      "notes": "New execution ID = new task. Retries reuse its key.",
+      "notesInFlow": true,
       "credentials": {
         "httpBearerAuth": {
           "id": "aidpControlMvp05",
           "name": "AI Dev Pipeline automation"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
     },
     {
-      "name": "Запросить запуск",
+      "name": "Start Python Worker",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "parameters": {
         "method": "POST",
-        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Поставить задачу').first().json.id + '/start' }}",
+        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Create Task').first().json.id + '/start' }}",
         "options": {
           "timeout": 10000
         },
@@ -78,10 +70,10 @@
         "genericAuthType": "httpBearerAuth"
       },
       "position": [
-        720,
+        470,
         0
       ],
-      "id": "565d357b-5f05-5c27-9c63-388687a76526",
+      "id": "d68daac9-5d2e-5d67-8aff-80110c31928f",
       "credentials": {
         "httpBearerAuth": {
           "id": "aidpControlMvp05",
@@ -90,24 +82,378 @@
       }
     },
     {
-      "name": "Читать состояние",
+      "name": "Read Next Python Event",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "parameters": {
         "method": "GET",
-        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Поставить задачу').first().json.id }}",
+        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Create Task').first().json.id + '/timeline?after=' + ($json.cursor ?? 0) }}",
         "options": {
           "timeout": 10000
+        }
+      },
+      "position": [
+        720,
+        0
+      ],
+      "id": "8327f88c-db2d-50fa-b4b7-6891344d38ab",
+      "notes": "Read-only. One persisted revision per call.",
+      "notesInFlow": true
+    },
+    {
+      "name": "Route Python Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "8d38b91f-d708-5bd2-bbf5-2743c0f9d10b",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "architect",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Architect"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "a939dfcb-ac0a-57af-8f57-2c488381e5ac",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "developer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Developer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "fa1b4be4-0e5c-57f3-8260-1eff25472f01",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "qa",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "QA Engineer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "212e4483-3cc6-5459-8529-c90e2b97b2c4",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "reviewer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reviewer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "39bcc412-b04c-5bb1-8d2a-7794debb61cb",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "quality_gate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Quality Gate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "e325e95e-c5b0-5a1f-b26c-74b7db72d95b",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "approval",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Human Approval"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "b89cccf7-0716-56f6-ac64-5099d496e492",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Wait for Python"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "a9ba1c02-789c-5465-8941-ff16d268700a",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "transition",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Read Next Python Event"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "leftValue": ""
+                },
+                "conditions": [
+                  {
+                    "id": "eba74d3a-943d-5db3-bc11-39bd9f8963f9",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "stopped",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Read Execution Metrics"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
         }
       },
       "position": [
         960,
         0
       ],
-      "id": "826163a3-36ff-5bca-bc81-108d65430ab2"
+      "id": "9652ab45-60e7-55fa-b912-9056a71efb25"
     },
     {
-      "name": "Задача остановилась?",
+      "name": "Unsupported Python Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "throw new Error(\"Unexpected Python timeline stage: \" + $input.first().json.stage);"
+      },
+      "position": [
+        1200,
+        650
+      ],
+      "id": "8dbd12f2-e6e8-5839-9bf3-b3dbe0a651a3"
+    },
+    {
+      "name": "Architect",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        1220,
+        -440
+      ],
+      "id": "36ced984-7e8f-5990-81ab-3dba26f58925",
+      "notes": "Python stage evidence. This node displays results.",
+      "notesInFlow": true
+    },
+    {
+      "name": "Developer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        1220,
+        -275
+      ],
+      "id": "39d6625b-c0bc-52e1-a9d3-4f1c2df94acc",
+      "notes": "Python stage evidence. This node displays results. Cycle 1 is the seeded defective baseline, without inference.",
+      "notesInFlow": true
+    },
+    {
+      "name": "QA Engineer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        1220,
+        -110
+      ],
+      "id": "9af01fca-ebc4-5ea8-b569-736e1fc46fe9",
+      "notes": "Python stage evidence. This node displays results.",
+      "notesInFlow": true
+    },
+    {
+      "name": "Reviewer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        1220,
+        55
+      ],
+      "id": "db879d55-9306-5a3f-8573-d36bc852bef5",
+      "notes": "Python stage evidence. This node displays results.",
+      "notesInFlow": true
+    },
+    {
+      "name": "Quality Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        1220,
+        220
+      ],
+      "id": "4d3dcb6f-03b9-5f42-ab3c-bf8b750a550b",
+      "notes": "Recorded Python decision.",
+      "notesInFlow": true
+    },
+    {
+      "name": "Human Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const event = $input.first().json;\nreturn [{json: {...event, approval_url:event.console_url, operator_required:true, message:\"Approve the exact candidate in the console with the operator key.\"}}];"
+      },
+      "position": [
+        1690,
+        295
+      ],
+      "id": "ec57f1c8-3a63-5fc2-9852-40800fc1d994",
+      "notes": "Manual handoff. No approval request is sent.",
+      "notesInFlow": true
+    },
+    {
+      "name": "Wait for Python",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "position": [
+        1210,
+        485
+      ],
+      "id": "cf96eb6e-9c79-5e66-961b-4f1a0cf57738"
+    },
+    {
+      "name": "IF Tests Passed",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "parameters": {
@@ -118,11 +464,10 @@
             "typeValidation": "strict",
             "leftValue": ""
           },
-          "combinator": "and",
           "conditions": [
             {
-              "id": "terminal",
-              "leftValue": "={{ ['AWAITING_APPROVAL','COMPLETED','FAILED','BLOCKED','CANCELLED'].includes($json.state) || $json.activity === 'interrupted' }}",
+              "id": "543b2cb0-fa42-581a-ac96-04302e0889a4",
+              "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -130,276 +475,445 @@
                 "singleValue": true
               }
             }
-          ]
+          ],
+          "combinator": "and"
         }
       },
       "position": [
-        1200,
-        0
+        1460,
+        -110
       ],
-      "id": "dbc48cc7-82fc-551f-b8c3-48c11be2a4db"
+      "id": "9c0edf65-6888-501c-ab15-359e6fa85dfe"
     },
     {
-      "name": "Пауза перед опросом",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
+      "name": "IF Review Approved",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "parameters": {
-        "amount": 5,
-        "unit": "seconds"
+        "conditions": {
+          "options": {
+            "version": 2,
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "id": "543b2cb0-fa42-581a-ac96-04302e0889a4",
+              "leftValue": "={{ $json.passed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
       },
       "position": [
-        1200,
-        215
+        1460,
+        55
       ],
-      "id": "e8b8f731-66d1-5fd9-be40-66e86189568a"
+      "id": "3b1e8759-26aa-5c29-b6e0-c0c2cf774d12"
     },
     {
-      "name": "Читать события Python",
+      "name": "IF Python Requested Repair",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "id": "7ee5d025-09b4-5ef0-97a7-ace78989ef76",
+              "leftValue": "={{ $json.repair_requested }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "position": [
+        1680,
+        -95
+      ],
+      "id": "09fb09be-9956-5870-b74f-fff86343cdfc"
+    },
+    {
+      "name": "IF Awaiting Human",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "id": "5d8f494f-c775-516a-b6a6-c5e208ea53de",
+              "leftValue": "={{ $json.status === \"AWAITING_APPROVAL\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "position": [
+        1450,
+        220
+      ],
+      "id": "560c48c5-205a-543b-ad7c-daf8c890ca83"
+    },
+    {
+      "name": "Return to Developer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        1910,
+        -90
+      ],
+      "id": "ff12b510-2e53-5f4f-9fbb-32ceacc33ee6",
+      "notes": "Python has already moved the task to DEVELOPING.",
+      "notesInFlow": true
+    },
+    {
+      "name": "Read Execution Metrics",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "parameters": {
         "method": "GET",
-        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Поставить задачу').first().json.id + '/events' }}",
+        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Create Task').first().json.id + '/metrics' }}",
         "options": {
           "timeout": 10000
         }
       },
       "position": [
-        1440,
-        -150
-      ],
-      "id": "2aaac6bd-3b57-597f-a6d4-c5092b317870"
-    },
-    {
-      "name": "Планирование",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'PLANNING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
-      },
-      "position": [
-        1680,
-        -410
-      ],
-      "id": "0b49c511-6cf5-5ee9-bae0-cf7037d79b25"
-    },
-    {
-      "name": "Разработка",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'DEVELOPING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
-      },
-      "position": [
-        1680,
-        -280
-      ],
-      "id": "d711ffed-e52b-5404-b8d7-46aab52064d3"
-    },
-    {
-      "name": "Тестирование",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'TESTING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
-      },
-      "position": [
-        1680,
-        -150
-      ],
-      "id": "f7ae14ea-d2cb-5600-8686-2db7a41a1643"
-    },
-    {
-      "name": "Проверить итог тестов",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.source === 'TESTING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
-      },
-      "position": [
-        1680,
-        -20
-      ],
-      "id": "598f431f-c329-5445-89e8-4f2afea82c76"
-    },
-    {
-      "name": "Ревью",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'REVIEWING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
-      },
-      "position": [
         1930,
-        -410
+        295
       ],
-      "id": "511ff483-5dc5-5865-901b-0824ec3eadbd"
+      "id": "08a3766f-e958-5c8f-b049-6f95d3735b63"
     },
     {
-      "name": "Возврат на доработку",
+      "name": "Execution Metrics",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'DEVELOPING' && ['TESTING','REVIEWING','QUALITY_GATE'].includes(event.source)).map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+        "jsCode": "const totals = $input.first().json;\nreturn [{json: {source:\"python\", task_id:$(\"Create Task\").first().json.id, ...totals}}];"
       },
       "position": [
-        1930,
-        -280
+        2150,
+        295
       ],
-      "id": "ba867b56-541d-521d-bd73-5b76bbaa13f1"
-    },
-    {
-      "name": "Quality Gate",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'QUALITY_GATE').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
-      },
-      "position": [
-        1930,
-        -150
-      ],
-      "id": "eb94bfb8-d0b0-5274-b951-431fec6452eb"
-    },
-    {
-      "name": "Ручная приёмка в консоли",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "parameters": {
-        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => ['AWAITING_APPROVAL','COMPLETED'].includes(event.target)).map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
-      },
-      "position": [
-        1930,
-        -20
-      ],
-      "id": "fecbc93c-95df-534a-9873-cdde6076a68e"
+      "id": "ed48d31a-97bb-5706-bd81-0f61a1a91312"
     }
   ],
   "connections": {
-    "Читать события Python": {
+    "Route Python Event": {
       "main": [
         [
           {
-            "node": "Планирование",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Разработка",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Тестирование",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Проверить итог тестов",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Ревью",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Возврат на доработку",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Quality Gate",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Ручная приёмка в консоли",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Запуск оператором": {
-      "main": [
-        [
-          {
-            "node": "Идентификатор доставки",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Идентификатор доставки": {
-      "main": [
-        [
-          {
-            "node": "Поставить задачу",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Поставить задачу": {
-      "main": [
-        [
-          {
-            "node": "Запросить запуск",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Запросить запуск": {
-      "main": [
-        [
-          {
-            "node": "Читать состояние",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Читать состояние": {
-      "main": [
-        [
-          {
-            "node": "Задача остановилась?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Задача остановилась?": {
-      "main": [
-        [
-          {
-            "node": "Читать события Python",
+            "node": "Architect",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Пауза перед опросом",
+            "node": "Developer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "QA Engineer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Quality Gate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for Python",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Execution Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported Python Event",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Пауза перед опросом": {
+    "Manual Trigger": {
       "main": [
         [
           {
-            "node": "Читать состояние",
+            "node": "Create Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Task": {
+      "main": [
+        [
+          {
+            "node": "Start Python Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Python Worker": {
+      "main": [
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Next Python Event": {
+      "main": [
+        [
+          {
+            "node": "Route Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Architect": {
+      "main": [
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Developer": {
+      "main": [
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QA Engineer": {
+      "main": [
+        [
+          {
+            "node": "IF Tests Passed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer": {
+      "main": [
+        [
+          {
+            "node": "IF Review Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quality Gate": {
+      "main": [
+        [
+          {
+            "node": "IF Awaiting Human",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Python": {
+      "main": [
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return to Developer": {
+      "main": [
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Read Execution Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Execution Metrics": {
+      "main": [
+        [
+          {
+            "node": "Execution Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Tests Passed": {
+      "main": [
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF Python Requested Repair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Review Approved": {
+      "main": [
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF Python Requested Repair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Python Requested Repair": {
+      "main": [
+        [
+          {
+            "node": "Return to Developer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Next Python Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Awaiting Human": {
+      "main": [
+        [
+          {
+            "node": "Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Next Python Event",
             "type": "main",
             "index": 0
           }
@@ -409,6 +923,7 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "executionTimeout": 2400
+    "executionTimeout": 2400,
+    "saveManualExecutions": true
   }
 }

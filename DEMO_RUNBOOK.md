@@ -26,12 +26,17 @@ scripts/demo.sh replay
 
 Существующий n8n использует внутреннюю Docker-сеть. Команда `scripts/demo.sh n8n-link` запускает отдельный relay без опубликованного порта. Имена сетей можно задать через `PIPELINE_N8N_UPLINK` и `PIPELINE_N8N_ISOLATED`. Relay соединяется с API через Docker Desktop.
 
-Импортируйте `n8n/ai-dev-pipeline.json`. Для двух POST-узлов выберите credential типа Bearer Auth со значением из `.demo/automation.token`. В текущем локальном n8n workflow и отдельный credential уже импортированы. Нажмите Execute workflow. Стабильный ключ в узле «Идентификатор доставки» возвращает существующую задачу при повторе. Для новой задачи из этого workflow используйте новый ключ. Python сохраняет переходы, n8n показывает их в узлах после остановки задачи. Приёмку выполняет оператор в веб-консоли.
+Импортируйте `n8n/ai-dev-pipeline.json`. Для двух POST-узлов выберите credential типа Bearer Auth со значением из `.demo/automation.token`. В текущем локальном n8n [workflow AI Dev Pipeline](http://127.0.0.1:5681/workflow/aidpMvp05Flow2026) и отдельный credential уже настроены.
 
-Чтобы исполнить этот workflow через CLI рядом с работающим n8n, задайте отдельный порт Task Broker. Команда работает в текущей конфигурации n8n 2.50.7.
+Нажмите **Execute workflow**. Новый ручной запуск получает новый ID исполнения n8n и создаёт новую C. Повтор POST в пределах того же исполнения использует тот же ключ доставки. По мере работы открывайте Output завершившихся узлов Architect, Developer, QA Engineer и Reviewer. Они показывают результат соответствующего этапа Python. Developer в цикле 1 показывает специально подготовленный исходный дефект и нулевой расход модели. После отклонения Reviewer узел Return to Developer показывает уже сохранённый переход, а следующий запуск Developer — правку и Git diff второго кандидата.
+
+Узел Quality Gate показывает фактический переход Python. Human Approval предоставляет ссылку на задачу в русскоязычной консоли, где оператор проверяет и подтверждает снимок. Workflow завершает наблюдение с метриками при ожидании ручной приёмки. Повторная доставка не запускает этапы заново.
+
+В существующем n8n 2.50.7 лимит исполнения составляет 150 секунд, включая очередь. Для показа запускайте одну задачу за раз. Если срок истёк, состояние Python продолжает обновляться по ссылке на задачу. Для CLI можно увеличить лимит только для отдельного процесса, указав свободный порт Task Broker.
 
 ~~~bash
-docker exec -e N8N_LOG_LEVEL=info -e N8N_RUNNERS_BROKER_PORT=5689 \
+docker exec -e N8N_LOG_LEVEL=info -e EXECUTIONS_TIMEOUT=2400 -e EXECUTIONS_TIMEOUT_MAX=2400 \
+  -e N8N_RUNNERS_BROKER_PORT=5689 \
   support-presentation-n8n-n8n-1 n8n execute --id=aidpMvp05Flow2026
 ~~~
 

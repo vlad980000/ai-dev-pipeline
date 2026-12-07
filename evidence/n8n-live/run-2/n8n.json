@@ -1,0 +1,6 @@
+{
+  "status": "timeout",
+  "task_id": "4a815da1c93049b1a2d61636a12ec0fd",
+  "instance_timeout_seconds": 150,
+  "python_state_after_timeout": "AWAITING_APPROVAL"
+}

@@ -1,6 +1,8 @@
 """Live sequential harness. Only the orchestrator can record stage transitions."""
 
 import json
+from functools import wraps
+from time import monotonic
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -8,7 +10,7 @@ from typing import Literal
 from pydantic import Field, JsonValue, model_validator
 
 from .agents import LLMError, Role
-from .git_snapshot import inspect
+from .git_snapshot import SnapshotError, inspect
 from .llm import OpenAICompatibleProvider
 from .models import Defect, Development, Plan, Record, ReviewResult, TestResult
 from .sandbox import Case
@@ -57,12 +59,66 @@ def save_json(path: Path, value):
     pending.replace(path)
 
 
+
+def stage_receipt(role):
+    """Persist bounded stage evidence before the orchestrator commits its transition."""
+    def decorate(operation):
+        @wraps(operation)
+        def execute(self, context):
+            task = self.store.get(self.task_id)
+            revision = task.revision + 1
+            previous = self.evidence / f"stage-{revision}.json"
+            existing = json.loads(previous.read_bytes()) if previous.is_file() else {}
+            started_at = existing.get("started_at") or datetime.now(timezone.utc).isoformat()
+            started = monotonic()
+            error = None
+            result = None
+            try:
+                result = operation(self, context)
+            except (LLMError, SnapshotError) as exc:
+                error = exc.code if isinstance(exc, LLMError) else "snapshot_error"
+                result = None
+                raise
+            finally:
+                attempts = [row for row in self.ledger.metrics(task.id)["attempts"]
+                            if row["role"] == role and row["started_at"] >= started_at]
+                receipt = {
+                    "role": role, "iteration": task.cycle or 1, "started_at": started_at,
+                    "elapsed_seconds": round(existing.get("elapsed_seconds", 0) + monotonic() - started, 3),
+                    "input": {"requirements": task.request, "plan": task.plan.model_dump() if task.plan else None,
+                              "feedback": task.feedback,
+                              "defects": [item.model_dump(mode="json") for item in task.defect_details],
+                              "candidate_before_stage": (task.development.snapshot.model_dump()
+                                                         if task.development else None)},
+                    "result": result.model_dump(mode="json") if result else None, "error": error,
+                    "usage": {"requests": len(attempts), "charged": sum(row["charged"] for row in attempts),
+                              "reported_tokens": sum(row["total_tokens"] for row in attempts
+                                                     if row["total_tokens"] is not None),
+                              "unknown_usage": sum(row["total_tokens"] is None for row in attempts),
+                              "attempts": attempts},
+                }
+                if role == Role.DEVELOPER and result:
+                    receipt["baseline_fixture"] = self.scenario.baseline_first and task.cycle == 1
+                    receipt["candidate_source"] = self.workspace.read("solution.py")
+                    receipt["git_diff"] = self.workspace.diff()
+                if role in {Role.QA, Role.REVIEWER}:
+                    prefix = "tests" if role == Role.QA else "review"
+                    report = self.evidence / f"{prefix}-{task.cycle}.json"
+                    if report.is_file():
+                        receipt[prefix] = json.loads(report.read_bytes())
+                save_json(previous, receipt)
+            return result
+        return execute
+    return decorate
+
+
 class LiveCycle:
     live_cycle = True
 
     def __init__(self, store, ledger, task_id, scenario, workspace_root, evidence, sandbox,
                  *, model, api_key, roles):
         self.store = store
+        self.ledger = ledger
         self.task_id = task_id
         self.scenario = scenario
         self.evidence = evidence
@@ -100,6 +156,7 @@ class LiveCycle:
             max_tokens=self.roles[role].max_tokens,
         )
 
+    @stage_receipt(Role.ARCHITECT)
     def plan(self, context):
         role = Role.ARCHITECT
         plan = self._ask(role, 'Return {"steps":[strings],"acceptance":[strings]}. Use 2-3 concise items each.',
@@ -115,6 +172,7 @@ class LiveCycle:
         temporary.write_text(self.workspace.diff(), encoding="utf-8")
         temporary.replace(target)
 
+    @stage_receipt(Role.DEVELOPER)
     def develop(self, context):
         if self.scenario.baseline_first and context.cycle == 1:
             save_json(self.evidence / "baseline.json", {"cycle": 1, "reason": "Evaluate unchanged seeded candidate"})
@@ -153,6 +211,7 @@ class LiveCycle:
             data["tool_results"] = results
         raise LLMError("developer_tool_limit")
 
+    @stage_receipt(Role.QA)
     def test(self, context):
         role = Role.QA
         task = self.store.get(self.task_id)
@@ -176,6 +235,7 @@ class LiveCycle:
                             for check in checks if not check["passed"])
         return TestResult(snapshot=context.snapshot, checks=tuple(check["id"] for check in checks), defects=defects)
 
+    @stage_receipt(Role.REVIEWER)
     def review(self, context):
         task = self.store.get(self.task_id)
         role = Role.REVIEWER

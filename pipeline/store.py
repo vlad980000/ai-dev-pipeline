@@ -75,6 +75,14 @@ class Store:
                               (task_id,)).fetchall()
         return [Event.model_validate_json(body) for (body,) in rows]
 
+    def at_revision(self, task_id: str, revision: int) -> Task:
+        with closing(self._connect()) as db:
+            row = db.execute("SELECT payload FROM events WHERE task_id = ? AND revision = ?",
+                             (task_id, revision)).fetchone()
+        if row is None:
+            raise KeyError((task_id, revision))
+        return Task.model_validate_json(row[0])
+
     def _transition(self, previous: Task, next_task: Task, delivery_id: str, reason: str) -> Event:
         event = Event(task_id=previous.id, delivery_id=delivery_id, revision=next_task.revision,
                       source=previous.state, target=next_task.state,

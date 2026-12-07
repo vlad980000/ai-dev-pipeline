@@ -1,0 +1,814 @@
+[
+  {
+    "source": "python",
+    "stage": "transition",
+    "cursor": 1,
+    "event_id": "de18249480734543acf6a534684c7e1b:1",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "PLANNING",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-1",
+      "revision": 1,
+      "source": "CREATED",
+      "target": "PLANNING",
+      "timestamp": "2026-12-07T16:39:40.652925Z",
+      "reason": "Planning started"
+    },
+    "terminal": false,
+    "passed": false,
+    "repair_requested": false,
+    "evidence": null,
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "architect",
+    "cursor": 2,
+    "event_id": "de18249480734543acf6a534684c7e1b:2",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "DEVELOPING",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-2",
+      "revision": 2,
+      "source": "PLANNING",
+      "target": "DEVELOPING",
+      "timestamp": "2026-12-07T16:40:02.233563Z",
+      "reason": "Plan recorded"
+    },
+    "terminal": false,
+    "passed": false,
+    "repair_requested": false,
+    "evidence": {
+      "role": "architect",
+      "iteration": 1,
+      "started_at": "2026-12-07T16:39:40.654656+00:00",
+      "elapsed_seconds": 21.578,
+      "input": {
+        "requirements": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+        "plan": null,
+        "feedback": [],
+        "defects": [],
+        "candidate_before_stage": null
+      },
+      "result": {
+        "steps": [
+          "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+          "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+        ],
+        "acceptance": [
+          "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+          "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+        ]
+      },
+      "error": null,
+      "usage": {
+        "requests": 1,
+        "charged": 504,
+        "reported_tokens": 504,
+        "unknown_usage": 0,
+        "attempts": [
+          {
+            "request_id": "e07e435efe284081b108cfe845da5f42",
+            "attempt": 1,
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "role": "architect",
+            "started_at": "2026-12-07T16:39:40.656000+00:00",
+            "outcome": "ok",
+            "latency_seconds": 21.56667629200092,
+            "reserved": 14000,
+            "charged": 504,
+            "prompt_tokens": 317,
+            "completion_tokens": 187,
+            "total_tokens": 504,
+            "completion_tokens_per_second_e2e": 8.670784383653883
+          }
+        ]
+      }
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "developer",
+    "cursor": 3,
+    "event_id": "de18249480734543acf6a534684c7e1b:3",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "TESTING",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-3",
+      "revision": 3,
+      "source": "DEVELOPING",
+      "target": "TESTING",
+      "timestamp": "2026-12-07T16:40:02.413843Z",
+      "reason": "Development recorded"
+    },
+    "terminal": false,
+    "passed": false,
+    "repair_requested": false,
+    "evidence": {
+      "role": "developer",
+      "iteration": 1,
+      "started_at": "2026-12-07T16:40:02.235095+00:00",
+      "elapsed_seconds": 0.105,
+      "input": {
+        "requirements": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+        "plan": {
+          "steps": [
+            "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+            "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+          ],
+          "acceptance": [
+            "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+            "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+          ]
+        },
+        "feedback": [],
+        "defects": [],
+        "candidate_before_stage": null
+      },
+      "result": {
+        "summary": "Unchanged fixture baseline",
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+        }
+      },
+      "error": null,
+      "usage": {
+        "requests": 0,
+        "charged": 0,
+        "reported_tokens": 0,
+        "unknown_usage": 0,
+        "attempts": []
+      },
+      "baseline_fixture": true,
+      "candidate_source": "def public_profile(profile):\n    return dict(profile)\n",
+      "git_diff": "",
+      "mode": "prepared baseline; no Developer inference"
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "qa",
+    "cursor": 4,
+    "event_id": "de18249480734543acf6a534684c7e1b:4",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "REVIEWING",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-4",
+      "revision": 4,
+      "source": "TESTING",
+      "target": "REVIEWING",
+      "timestamp": "2026-12-07T16:40:28.358037Z",
+      "reason": "Tests passed"
+    },
+    "terminal": false,
+    "passed": true,
+    "repair_requested": false,
+    "evidence": {
+      "role": "qa",
+      "iteration": 1,
+      "started_at": "2026-12-07T16:40:02.477530+00:00",
+      "elapsed_seconds": 25.822,
+      "input": {
+        "requirements": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+        "plan": {
+          "steps": [
+            "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+            "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+          ],
+          "acceptance": [
+            "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+            "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+          ]
+        },
+        "feedback": [],
+        "defects": [],
+        "candidate_before_stage": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+        }
+      },
+      "result": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+        },
+        "defects": [],
+        "checks": [
+          "public-fields",
+          "missing-fields"
+        ]
+      },
+      "error": null,
+      "usage": {
+        "requests": 1,
+        "charged": 377,
+        "reported_tokens": 377,
+        "unknown_usage": 0,
+        "attempts": [
+          {
+            "request_id": "7a9f1f2e70f1457e87abfa8669a358fa",
+            "attempt": 1,
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "role": "qa",
+            "started_at": "2026-12-07T16:40:06.823008+00:00",
+            "outcome": "ok",
+            "latency_seconds": 16.894134583999403,
+            "reserved": 14000,
+            "charged": 377,
+            "prompt_tokens": 208,
+            "completion_tokens": 169,
+            "total_tokens": 377,
+            "completion_tokens_per_second_e2e": 10.003471865321917
+          }
+        ]
+      },
+      "tests": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+        },
+        "mandatory": [
+          {
+            "id": "public-fields",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "missing-fields",
+            "status": "passed",
+            "passed": true
+          }
+        ],
+        "qa": {
+          "analysis": "Both existing tests (public-fields and missing-fields) pass. I need to propose independent tests that verify: (1) sensitive fields like email, password, phone are never leaked even when present in the input, and (2) the input dict is not mutated by the function. These are critical security and correctness properties not covered by the existing tests.",
+          "scenarios": [
+            {
+              "arguments": [
+                {
+                  "profile": {
+                    "username": "alice",
+                    "display_name": "Alice",
+                    "email": "alice@secret.com",
+                    "password": "hunter2",
+                    "phone": "555-1234"
+                  }
+                }
+              ],
+              "expected": {
+                "username": "alice",
+                "display_name": "Alice"
+              }
+            },
+            {
+              "arguments": [
+                {
+                  "profile": {
+                    "username": "bob",
+                    "email": "bob@secret.com",
+                    "password": "p@ss",
+                    "ssn": "123-45-6789"
+                  }
+                }
+              ],
+              "expected": {
+                "username": "bob"
+              }
+            }
+          ]
+        },
+        "advisory": [
+          {
+            "id": "qa-1",
+            "status": "mismatch",
+            "passed": false
+          },
+          {
+            "id": "qa-2",
+            "status": "mismatch",
+            "passed": false
+          }
+        ],
+        "advisory_not_run": 0
+      }
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "reviewer",
+    "cursor": 5,
+    "event_id": "de18249480734543acf6a534684c7e1b:5",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "DEVELOPING",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-5",
+      "revision": 5,
+      "source": "REVIEWING",
+      "target": "DEVELOPING",
+      "timestamp": "2026-12-07T16:40:46.715280Z",
+      "reason": "Review rejected"
+    },
+    "terminal": false,
+    "passed": false,
+    "repair_requested": true,
+    "evidence": {
+      "role": "reviewer",
+      "iteration": 1,
+      "started_at": "2026-12-07T16:40:28.414532+00:00",
+      "elapsed_seconds": 18.239,
+      "input": {
+        "requirements": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+        "plan": {
+          "steps": [
+            "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+            "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+          ],
+          "acceptance": [
+            "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+            "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+          ]
+        },
+        "feedback": [],
+        "defects": [],
+        "candidate_before_stage": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+        }
+      },
+      "result": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+        },
+        "defects": [
+          {
+            "id": "leak-all-profile-fields",
+            "severity": "high",
+            "description": "public_profile returns a shallow copy of the entire input dict via dict(profile), exposing every field (e.g., email, password_hash, api_key) instead of restricting output to only username and display_name.",
+            "location": "solution.py, line 2: `return dict(profile)`",
+            "required_fix": "Replace the body with a filtered dict that includes only the keys 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+          }
+        ],
+        "findings": [
+          "solution.py line 2: `return dict(profile)` copies all fields from the input profile",
+          "Requirement states only username and display_name should be exposed",
+          "qa-1 and qa-2 advisory tests both fail with status mismatch",
+          "No diff provided — the source has not been fixed"
+        ]
+      },
+      "error": null,
+      "usage": {
+        "requests": 1,
+        "charged": 600,
+        "reported_tokens": 600,
+        "unknown_usage": 0,
+        "attempts": [
+          {
+            "request_id": "544e8576a2c845148754be11f0a27e3b",
+            "attempt": 1,
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "role": "reviewer",
+            "started_at": "2026-12-07T16:40:28.426163+00:00",
+            "outcome": "ok",
+            "latency_seconds": 18.224871166999947,
+            "reserved": 14000,
+            "charged": 600,
+            "prompt_tokens": 404,
+            "completion_tokens": 196,
+            "total_tokens": 600,
+            "completion_tokens_per_second_e2e": 10.754534185948058
+          }
+        ]
+      },
+      "review": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+        },
+        "verdict": {
+          "decision": "reject",
+          "evidence": [
+            "solution.py line 2: `return dict(profile)` copies all fields from the input profile",
+            "Requirement states only username and display_name should be exposed",
+            "qa-1 and qa-2 advisory tests both fail with status mismatch",
+            "No diff provided — the source has not been fixed"
+          ],
+          "defects": [
+            {
+              "id": "leak-all-profile-fields",
+              "severity": "high",
+              "description": "public_profile returns a shallow copy of the entire input dict via dict(profile), exposing every field (e.g., email, password_hash, api_key) instead of restricting output to only username and display_name.",
+              "location": "solution.py, line 2: `return dict(profile)`",
+              "required_fix": "Replace the body with a filtered dict that includes only the keys 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+            }
+          ]
+        },
+        "post_review_invariants": []
+      }
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "developer",
+    "cursor": 6,
+    "event_id": "de18249480734543acf6a534684c7e1b:6",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "TESTING",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-6",
+      "revision": 6,
+      "source": "DEVELOPING",
+      "target": "TESTING",
+      "timestamp": "2026-12-07T16:41:00.431404Z",
+      "reason": "Development recorded"
+    },
+    "terminal": false,
+    "passed": false,
+    "repair_requested": false,
+    "evidence": {
+      "role": "developer",
+      "iteration": 2,
+      "started_at": "2026-12-07T16:40:46.716751+00:00",
+      "elapsed_seconds": 13.656,
+      "input": {
+        "requirements": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+        "plan": {
+          "steps": [
+            "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+            "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+          ],
+          "acceptance": [
+            "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+            "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+          ]
+        },
+        "feedback": [
+          "leak-all-profile-fields"
+        ],
+        "defects": [
+          {
+            "id": "leak-all-profile-fields",
+            "severity": "high",
+            "description": "public_profile returns a shallow copy of the entire input dict via dict(profile), exposing every field (e.g., email, password_hash, api_key) instead of restricting output to only username and display_name.",
+            "location": "solution.py, line 2: `return dict(profile)`",
+            "required_fix": "Replace the body with a filtered dict that includes only the keys 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+          }
+        ],
+        "candidate_before_stage": null
+      },
+      "result": {
+        "summary": "Replaced the body of `public_profile` to return a new dict containing only `username` and `display_name` when present, using a dict comprehension with a membership check. This eliminates the leak of all profile fields and avoids mutating the input.",
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+        }
+      },
+      "error": null,
+      "usage": {
+        "requests": 1,
+        "charged": 798,
+        "reported_tokens": 798,
+        "unknown_usage": 0,
+        "attempts": [
+          {
+            "request_id": "7119640a78124d1aad160dbecb7e9520",
+            "attempt": 1,
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "role": "developer",
+            "started_at": "2026-12-07T16:40:46.775505+00:00",
+            "outcome": "ok",
+            "latency_seconds": 13.486710834000405,
+            "reserved": 14000,
+            "charged": 798,
+            "prompt_tokens": 629,
+            "completion_tokens": 169,
+            "total_tokens": 798,
+            "completion_tokens_per_second_e2e": 12.530853673673043
+          }
+        ]
+      },
+      "baseline_fixture": false,
+      "candidate_source": "def public_profile(profile):\n    return {k: profile[k] for k in ('username', 'display_name') if k in profile}\n",
+      "git_diff": "diff --git a/solution.py b/solution.py\nindex acbff38..e87c62d 100644\n--- a/solution.py\n+++ b/solution.py\n@@ -1,2 +1,2 @@\n def public_profile(profile):\n-    return dict(profile)\n+    return {k: profile[k] for k in ('username', 'display_name') if k in profile}\n"
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "qa",
+    "cursor": 7,
+    "event_id": "de18249480734543acf6a534684c7e1b:7",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "REVIEWING",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-7",
+      "revision": 7,
+      "source": "TESTING",
+      "target": "REVIEWING",
+      "timestamp": "2026-12-07T16:41:24.749946Z",
+      "reason": "Tests passed"
+    },
+    "terminal": false,
+    "passed": true,
+    "repair_requested": false,
+    "evidence": {
+      "role": "qa",
+      "iteration": 2,
+      "started_at": "2026-12-07T16:41:00.492596+00:00",
+      "elapsed_seconds": 24.151,
+      "input": {
+        "requirements": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+        "plan": {
+          "steps": [
+            "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+            "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+          ],
+          "acceptance": [
+            "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+            "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+          ]
+        },
+        "feedback": [
+          "leak-all-profile-fields"
+        ],
+        "defects": [
+          {
+            "id": "leak-all-profile-fields",
+            "severity": "high",
+            "description": "public_profile returns a shallow copy of the entire input dict via dict(profile), exposing every field (e.g., email, password_hash, api_key) instead of restricting output to only username and display_name.",
+            "location": "solution.py, line 2: `return dict(profile)`",
+            "required_fix": "Replace the body with a filtered dict that includes only the keys 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+          }
+        ],
+        "candidate_before_stage": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+        }
+      },
+      "result": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+        },
+        "defects": [],
+        "checks": [
+          "public-fields",
+          "missing-fields"
+        ]
+      },
+      "error": null,
+      "usage": {
+        "requests": 1,
+        "charged": 377,
+        "reported_tokens": 377,
+        "unknown_usage": 0,
+        "attempts": [
+          {
+            "request_id": "22e682ac9ffe46a4ac9621c7b0d1c143",
+            "attempt": 1,
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "role": "qa",
+            "started_at": "2026-12-07T16:41:05.074891+00:00",
+            "outcome": "ok",
+            "latency_seconds": 14.996691333999479,
+            "reserved": 13623,
+            "charged": 377,
+            "prompt_tokens": 208,
+            "completion_tokens": 169,
+            "total_tokens": 377,
+            "completion_tokens_per_second_e2e": 11.269152390758
+          }
+        ]
+      },
+      "tests": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+        },
+        "mandatory": [
+          {
+            "id": "public-fields",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "missing-fields",
+            "status": "passed",
+            "passed": true
+          }
+        ],
+        "qa": {
+          "analysis": "Both existing tests (public-fields and missing-fields) pass. I need to propose independent tests that verify: (1) sensitive fields like email, password, phone are never leaked even when present in the input, and (2) the input dict is not mutated by the function. These are critical security and correctness properties not covered by the existing tests.",
+          "scenarios": [
+            {
+              "arguments": [
+                {
+                  "profile": {
+                    "username": "alice",
+                    "display_name": "Alice",
+                    "email": "alice@secret.com",
+                    "password": "hunter2",
+                    "phone": "555-1234"
+                  }
+                }
+              ],
+              "expected": {
+                "username": "alice",
+                "display_name": "Alice"
+              }
+            },
+            {
+              "arguments": [
+                {
+                  "profile": {
+                    "username": "bob",
+                    "email": "bob@secret.com",
+                    "password": "p@ss",
+                    "ssn": "123-45-6789"
+                  }
+                }
+              ],
+              "expected": {
+                "username": "bob"
+              }
+            }
+          ]
+        },
+        "advisory": [
+          {
+            "id": "qa-1",
+            "status": "mismatch",
+            "passed": false
+          },
+          {
+            "id": "qa-2",
+            "status": "mismatch",
+            "passed": false
+          }
+        ],
+        "advisory_not_run": 0
+      }
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "reviewer",
+    "cursor": 8,
+    "event_id": "de18249480734543acf6a534684c7e1b:8",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "QUALITY_GATE",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-8",
+      "revision": 8,
+      "source": "REVIEWING",
+      "target": "QUALITY_GATE",
+      "timestamp": "2026-12-07T16:41:35.299102Z",
+      "reason": "Review passed"
+    },
+    "terminal": false,
+    "passed": true,
+    "repair_requested": false,
+    "evidence": {
+      "role": "reviewer",
+      "iteration": 2,
+      "started_at": "2026-12-07T16:41:24.815561+00:00",
+      "elapsed_seconds": 10.396,
+      "input": {
+        "requirements": "Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.",
+        "plan": {
+          "steps": [
+            "Replace the body of `public_profile` to build a new dict containing only the keys `\"username\"` and `\"display_name\"`, each included only if present in the input profile (e.g., using a comprehension or conditional inserts).",
+            "Ensure the function never copies or returns any other keys (such as `email`, `password`, `bio`, etc.) and does not mutate the original `profile` argument — always construct and return a fresh dict."
+          ],
+          "acceptance": [
+            "`public_profile({\"username\": \"alice\", \"display_name\": \"Alice\", \"email\": \"a@b.com\"})` returns `{\"username\": \"alice\", \"display_name\": \"Alice\"}` with no `email` key.",
+            "The original `profile` dict passed to the function is unchanged after the call (no mutation), and profiles missing `display_name` return only `{\"username\": ...}`."
+          ]
+        },
+        "feedback": [
+          "leak-all-profile-fields"
+        ],
+        "defects": [
+          {
+            "id": "leak-all-profile-fields",
+            "severity": "high",
+            "description": "public_profile returns a shallow copy of the entire input dict via dict(profile), exposing every field (e.g., email, password_hash, api_key) instead of restricting output to only username and display_name.",
+            "location": "solution.py, line 2: `return dict(profile)`",
+            "required_fix": "Replace the body with a filtered dict that includes only the keys 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+          }
+        ],
+        "candidate_before_stage": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+        }
+      },
+      "result": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+        },
+        "defects": [],
+        "findings": [
+          "solution.py line 2: dict comprehension filters to only 'username' and 'display_name' keys",
+          "Diff shows previous insecure `dict(profile)` replaced with safe whitelist comprehension",
+          "`if k in profile` guard ensures missing fields are omitted without error",
+          "No mutation of input profile occurs — only reads via `profile[k]`",
+          "Both mandatory tests (public-fields, missing-fields) passed"
+        ]
+      },
+      "error": null,
+      "usage": {
+        "requests": 1,
+        "charged": 604,
+        "reported_tokens": 604,
+        "unknown_usage": 0,
+        "attempts": [
+          {
+            "request_id": "4d68c8ac763b49a981455b84775a07d6",
+            "attempt": 1,
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "role": "reviewer",
+            "started_at": "2026-12-07T16:41:24.832586+00:00",
+            "outcome": "ok",
+            "latency_seconds": 8.03108041700034,
+            "reserved": 13400,
+            "charged": 604,
+            "prompt_tokens": 514,
+            "completion_tokens": 90,
+            "total_tokens": 604,
+            "completion_tokens_per_second_e2e": 11.206462309789146
+          }
+        ]
+      },
+      "review": {
+        "snapshot": {
+          "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+          "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+        },
+        "verdict": {
+          "decision": "approve",
+          "evidence": [
+            "solution.py line 2: dict comprehension filters to only 'username' and 'display_name' keys",
+            "Diff shows previous insecure `dict(profile)` replaced with safe whitelist comprehension",
+            "`if k in profile` guard ensures missing fields are omitted without error",
+            "No mutation of input profile occurs — only reads via `profile[k]`",
+            "Both mandatory tests (public-fields, missing-fields) passed"
+          ],
+          "defects": []
+        },
+        "post_review_invariants": [
+          {
+            "id": "public-allowlist",
+            "status": "passed",
+            "passed": true
+          }
+        ]
+      }
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  },
+  {
+    "source": "python",
+    "stage": "quality_gate",
+    "cursor": 9,
+    "event_id": "de18249480734543acf6a534684c7e1b:9",
+    "task_id": "de18249480734543acf6a534684c7e1b",
+    "status": "AWAITING_APPROVAL",
+    "transition": {
+      "task_id": "de18249480734543acf6a534684c7e1b",
+      "delivery_id": "revision-9",
+      "revision": 9,
+      "source": "QUALITY_GATE",
+      "target": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-07T16:41:35.353610Z",
+      "reason": "Quality gate passed"
+    },
+    "terminal": false,
+    "passed": true,
+    "repair_requested": false,
+    "evidence": {
+      "iteration": 2,
+      "candidate": {
+        "sha": "ff51a39ca71728a8e4004586a8953f10138311bb",
+        "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+      },
+      "mandatory_tests_passed": true,
+      "review_passed": true,
+      "approval_recorded": false
+    },
+    "console_url": "http://127.0.0.1:8765/?task=de18249480734543acf6a534684c7e1b"
+  }
+]

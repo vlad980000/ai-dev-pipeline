@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 import re
 
-ROUTE = re.compile(r"/tasks(?:/[0-9a-f]{32}(?:/events|/start)?)?")
+ROUTE = re.compile(r"/tasks(?:/[0-9a-f]{32}(?:/events|/metrics|/start|/timeline(?:\?after=[0-9]{1,9})?)?)?")
 PORT = int(os.getenv("PIPELINE_PORT", "8765"))
 
 
