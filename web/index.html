@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Dev Pipeline · Консоль</title>
+  <link rel="stylesheet" href="/console.css">
+  <script defer src="/console.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div><div class="brand">AI Dev Pipeline</div><div class="subtitle">Консоль разработки</div></div>
+    <div class="connection"><span id="connection">Проверка API…</span><span id="model"></span></div>
+    <form id="auth"><label for="token">Ключ оператора</label><input id="token" type="password" autocomplete="off" required><button>Подключить</button></form>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="heading"><h2>Задачи</h2><button class="primary" id="new-task">Новый C</button></div>
+      <nav id="tasks" aria-label="Текущие задачи"></nav>
+      <label class="replay-label" for="replays">Replay · сохранённые прогоны</label>
+      <select id="replays"><option value="">Выбрать прогон</option></select>
+    </aside>
+    <main>
+      <div class="heading task-heading"><div><p class="mode" id="mode"></p><h1 id="title">Выберите задачу</h1></div><span class="status" id="state"></span></div>
+      <p class="notification" id="notice" role="status"></p>
+      <div id="detail" hidden>
+        <div class="facts"><div><span>Текущий агент</span><strong id="agent"></strong></div><div><span>Итерация</span><strong id="cycle"></strong></div><div><span>Время</span><strong id="elapsed"></strong></div><div><span>Остаток токенов</span><strong id="remaining"></strong></div></div>
+        <div class="actions"><button id="start" class="primary" hidden>Запустить</button><button id="resume" hidden>Возобновить</button><button id="cancel" hidden>Запросить отмену</button><button class="primary" id="approve" hidden>Подтвердить кандидата</button><span id="candidate"></span></div>
+        <div id="approval-panel" class="approval" hidden><label for="actor">Кто принимает</label><input id="actor" maxlength="80" placeholder="Имя оператора"><button class="primary" id="confirm">Принять указанный снимок</button><button id="dismiss">Закрыть</button><small id="approval-snapshot"></small></div>
+        <div class="tabs" aria-label="Доказательства">
+          <button data-tab="plan" aria-pressed="true">ТЗ и план</button><button data-tab="checks" aria-pressed="false">Тесты и ревью</button><button data-tab="diff" aria-pressed="false">Git diff</button><button data-tab="tools" aria-pressed="false">Инструменты</button>
+        </div>
+        <section id="evidence"></section>
+      </div>
+    </main>
+    <aside class="rail" id="rail" hidden>
+      <h2>Переходы</h2><ol id="events"></ol>
+      <h2>Токены по ролям</h2><div id="usage"></div>
+      <h2>Ошибки запросов</h2><div id="failures"></div>
+    </aside>
+  </div>
+</body>
+</html>

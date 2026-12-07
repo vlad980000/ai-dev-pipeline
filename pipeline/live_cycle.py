@@ -39,7 +39,8 @@ def setup(folder: Path, name: str, scenario, model: str, roles):
     return workspace
 
 
-def run(folder, name, model, roles, budget, timeout):
+def run(folder, name, model, roles, budget, timeout, *, cancel_requested=lambda: False,
+        stop_requested=lambda: False):
     started = monotonic()
     scenario = SCENARIOS[name]
     existing = folder.exists()
@@ -65,7 +66,7 @@ def run(folder, name, model, roles, budget, timeout):
             return task
         engine.harness = LiveCycle(store, ledger, task.id, scenario, workspace, folder, sandbox,
                                    model=model, api_key=os.getenv("OMLX_API_KEY"), roles=roles)
-        return engine.run(task.id)
+        return engine.run(task.id, cancel_requested=cancel_requested, stop_requested=stop_requested)
     finally:
         task = store.get(task.id)
         metrics = ledger.metrics(task.id)

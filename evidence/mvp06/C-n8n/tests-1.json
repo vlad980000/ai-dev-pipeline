@@ -1,0 +1,68 @@
+{
+  "snapshot": {
+    "sha": "1e300aff46bc399cbea8e22eb3df059b9beb94e5",
+    "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+  },
+  "mandatory": [
+    {
+      "id": "public-fields",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "missing-fields",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "qa": {
+    "analysis": "Both existing tests (public-fields and missing-fields) pass. I need to propose independent tests that verify: (1) sensitive fields like email, password, phone are never leaked even when present in the input, and (2) the input dict is not mutated by the function. These are critical security and correctness properties not covered by the existing tests.",
+    "scenarios": [
+      {
+        "arguments": [
+          {
+            "profile": {
+              "username": "alice",
+              "display_name": "Alice",
+              "email": "alice@secret.com",
+              "password": "hunter2",
+              "phone": "555-1234"
+            }
+          }
+        ],
+        "expected": {
+          "username": "alice",
+          "display_name": "Alice"
+        }
+      },
+      {
+        "arguments": [
+          {
+            "profile": {
+              "username": "bob",
+              "email": "bob@secret.com",
+              "password": "p@ss",
+              "ssn": "123-45-6789"
+            }
+          }
+        ],
+        "expected": {
+          "username": "bob"
+        }
+      }
+    ]
+  },
+  "advisory": [
+    {
+      "id": "qa-1",
+      "status": "mismatch",
+      "passed": false
+    },
+    {
+      "id": "qa-2",
+      "status": "mismatch",
+      "passed": false
+    }
+  ],
+  "advisory_not_run": 0
+}

@@ -22,12 +22,12 @@ class Orchestrator:
         self.clock = clock
 
     def create(self, request: str, repository: Path, settings: Settings | None = None,
-               *, architect_only: bool = False, live_cycle: bool = False) -> Task:
+               *, architect_only: bool = False, live_cycle: bool = False, task_id: str | None = None) -> Task:
         settings = settings or Settings()
         repository = repository.resolve()
         if repository == self.store.path.parent or repository in self.store.path.parents:
             raise ValueError("Store the database outside the task repository")
-        task = Task(id=uuid4().hex, request=request, repository=str(repository),
+        task = Task(id=task_id or uuid4().hex, request=request, repository=str(repository),
                     deadline=self.clock() + timedelta(seconds=settings.timeout_seconds),
                     settings=settings, architect_only=architect_only, live_cycle=live_cycle)
         self.store.create(task)
@@ -102,7 +102,7 @@ class Orchestrator:
             return self._move(task, State.AWAITING_APPROVAL, "Quality gate passed")
         raise InvalidTransition(f"Cannot step task in {task.state}")
 
-    def run(self, task_id: str) -> Task:
+    def run(self, task_id: str, *, cancel_requested=lambda: False, stop_requested=lambda: False) -> Task:
         with self.store.claim(task_id):
             task = self.store.get(task_id)
             if task.state not in TERMINAL and task.state != State.AWAITING_APPROVAL:
@@ -112,6 +112,10 @@ class Orchestrator:
                 if task.architect_only != getattr(self.harness, "live_architect", False):
                     raise InvalidTransition("Task mode does not match the harness")
             while task.state not in TERMINAL and task.state != State.AWAITING_APPROVAL:
+                if cancel_requested():
+                    return self._move(task, State.CANCELLED, "User cancelled task")
+                if stop_requested():
+                    return task
                 if task.architect_only and task.state == State.DEVELOPING:
                     return task
                 try:
@@ -122,6 +126,8 @@ class Orchestrator:
                     target = State.FAILED if exc.code == "timeout" else State.BLOCKED
                     task = self._move(task, target, f"LLM gateway: {exc.code}")
             if task.state == State.AWAITING_APPROVAL:
+                if cancel_requested():
+                    return self._move(task, State.CANCELLED, "User cancelled task")
                 if self.clock() >= task.deadline:
                     return self._move(task, State.FAILED, "Task deadline exceeded")
                 assert task.development is not None

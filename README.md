@@ -2,7 +2,19 @@
 
 Локальный конвейер разработки с программным оркестратором. MVP‑01 демонстрирует жизненный цикл задачи, возврат на доработку, сохранение состояния и ручную приёмку. Дедлайн MVP — 8 декабря 2026 года.
 
-## Быстрый запуск
+## Презентационный запуск
+
+~~~sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+scripts/demo.sh start
+scripts/demo.sh demo
+scripts/demo.sh replay
+~~~
+
+[Консоль](http://127.0.0.1:8765/) · [Порядок запуска](DEMO_RUNBOOK.md) · [Выступление на 15 минут](PRESENTATION.md) · [Дорожная карта](PRODUCTION_ROADMAP.md)
+
+## Детерминированный CLI
 
 Требуются Python 3.11+, Git и локальная файловая система macOS или Linux.
 

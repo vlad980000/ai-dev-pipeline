@@ -109,9 +109,16 @@ class LiveCycle:
         save_json(self.evidence / "plan.json", plan.model_dump(mode="json"))
         return plan
 
+    def _record_diff(self):
+        target = self.evidence / "candidate.diff"
+        temporary = target.with_suffix(".pending")
+        temporary.write_text(self.workspace.diff(), encoding="utf-8")
+        temporary.replace(target)
+
     def develop(self, context):
         if self.scenario.baseline_first and context.cycle == 1:
             save_json(self.evidence / "baseline.json", {"cycle": 1, "reason": "Evaluate unchanged seeded candidate"})
+            self._record_diff()
             return Development(summary="Unchanged fixture baseline", snapshot=inspect(context.repository))
 
         role = Role.DEVELOPER
@@ -121,6 +128,7 @@ class LiveCycle:
         if receipt.exists():
             previous = Development.model_validate_json(receipt.read_bytes())
             if previous.snapshot == before:
+                self._record_diff()
                 return previous
 
         data = {"plan": context.plan.model_dump(), "files": self._tool(role, "list_files"),
@@ -140,6 +148,7 @@ class LiveCycle:
             if writes:
                 result = Development(summary=proposal.summary, snapshot=inspect(context.repository))
                 save_json(receipt, result.model_dump(mode="json"))
+                self._record_diff()
                 return result
             data["tool_results"] = results
         raise LLMError("developer_tool_limit")

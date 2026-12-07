@@ -1,0 +1,24 @@
+{
+  "snapshot": {
+    "sha": "1e300aff46bc399cbea8e22eb3df059b9beb94e5",
+    "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+  },
+  "verdict": {
+    "decision": "approve",
+    "evidence": [
+      "solution.py line 2: dict comprehension filters to only 'username' and 'display_name' keys",
+      "Diff shows previous insecure `dict(profile)` replaced with safe whitelist comprehension",
+      "`if k in profile` guard ensures missing fields are omitted without error",
+      "No mutation of input profile occurs — only reads via `profile[k]`",
+      "Both mandatory tests (public-fields, missing-fields) passed"
+    ],
+    "defects": []
+  },
+  "post_review_invariants": [
+    {
+      "id": "public-allowlist",
+      "status": "passed",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "summary": "Replaced the body of `public_profile` to return a new dict containing only `username` and `display_name` when present, using a dict comprehension with a membership check. This eliminates the leak of all profile fields and avoids mutating the input.",
+  "snapshot": {
+    "sha": "2dd6cb263432fadb4908089fef44d8d13badfa02",
+    "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+  }
+}

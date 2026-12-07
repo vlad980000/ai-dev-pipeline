@@ -1,0 +1,414 @@
+{
+  "id": "aidpMvp05Flow2026",
+  "name": "AI Dev Pipeline · задачи и доказательства",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Запуск оператором",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "id": "ed64df84-937b-5da6-b840-58f3fe04c05c"
+    },
+    {
+      "name": "Идентификатор доставки",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json: {delivery: \"n8n-demo-C-v1\", scenario: \"C\", timeout_seconds: 2100}}];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "id": "f796930a-8548-5d0b-b326-f58d74a22099"
+    },
+    {
+      "name": "Поставить задачу",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://ai-pipeline-control:8765/tasks",
+        "options": {
+          "timeout": 10000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({scenario: $json.scenario, timeout_seconds: $json.timeout_seconds}) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.delivery }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "id": "72351966-c856-5e7e-a6bb-08a4eae59a83",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "aidpControlMvp05",
+          "name": "AI Dev Pipeline automation"
+        }
+      }
+    },
+    {
+      "name": "Запросить запуск",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Поставить задачу').first().json.id + '/start' }}",
+        "options": {
+          "timeout": 10000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "id": "565d357b-5f05-5c27-9c63-388687a76526",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "aidpControlMvp05",
+          "name": "AI Dev Pipeline automation"
+        }
+      }
+    },
+    {
+      "name": "Читать состояние",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Поставить задачу').first().json.id }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "id": "826163a3-36ff-5bca-bc81-108d65430ab2"
+    },
+    {
+      "name": "Задача остановилась?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "leftValue": ""
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "terminal",
+              "leftValue": "={{ ['AWAITING_APPROVAL','COMPLETED','FAILED','BLOCKED','CANCELLED'].includes($json.state) || $json.activity === 'interrupted' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "id": "dbc48cc7-82fc-551f-b8c3-48c11be2a4db"
+    },
+    {
+      "name": "Пауза перед опросом",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "position": [
+        1200,
+        215
+      ],
+      "id": "e8b8f731-66d1-5fd9-be40-66e86189568a"
+    },
+    {
+      "name": "Читать события Python",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://ai-pipeline-control:8765/tasks/' + $('Поставить задачу').first().json.id + '/events' }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "position": [
+        1440,
+        -150
+      ],
+      "id": "2aaac6bd-3b57-597f-a6d4-c5092b317870"
+    },
+    {
+      "name": "Планирование",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'PLANNING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1680,
+        -410
+      ],
+      "id": "0b49c511-6cf5-5ee9-bae0-cf7037d79b25"
+    },
+    {
+      "name": "Разработка",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'DEVELOPING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1680,
+        -280
+      ],
+      "id": "d711ffed-e52b-5404-b8d7-46aab52064d3"
+    },
+    {
+      "name": "Тестирование",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'TESTING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1680,
+        -150
+      ],
+      "id": "f7ae14ea-d2cb-5600-8686-2db7a41a1643"
+    },
+    {
+      "name": "Проверить итог тестов",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.source === 'TESTING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1680,
+        -20
+      ],
+      "id": "598f431f-c329-5445-89e8-4f2afea82c76"
+    },
+    {
+      "name": "Ревью",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'REVIEWING').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1930,
+        -410
+      ],
+      "id": "511ff483-5dc5-5865-901b-0824ec3eadbd"
+    },
+    {
+      "name": "Возврат на доработку",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'DEVELOPING' && ['TESTING','REVIEWING','QUALITY_GATE'].includes(event.source)).map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1930,
+        -280
+      ],
+      "id": "ba867b56-541d-521d-bd73-5b76bbaa13f1"
+    },
+    {
+      "name": "Quality Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => event.target === 'QUALITY_GATE').map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1930,
+        -150
+      ],
+      "id": "eb94bfb8-d0b0-5274-b951-431fec6452eb"
+    },
+    {
+      "name": "Ручная приёмка в консоли",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const events = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nreturn events.filter(event => ['AWAITING_APPROVAL','COMPLETED'].includes(event.target)).map(event => ({json: {...event, event_id: event.task_id + ':' + event.revision, console_url: 'http://127.0.0.1:8765/'}}));"
+      },
+      "position": [
+        1930,
+        -20
+      ],
+      "id": "fecbc93c-95df-534a-9873-cdde6076a68e"
+    }
+  ],
+  "connections": {
+    "Читать события Python": {
+      "main": [
+        [
+          {
+            "node": "Планирование",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Разработка",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Тестирование",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Проверить итог тестов",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ревью",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Возврат на доработку",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quality Gate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ручная приёмка в консоли",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запуск оператором": {
+      "main": [
+        [
+          {
+            "node": "Идентификатор доставки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Идентификатор доставки": {
+      "main": [
+        [
+          {
+            "node": "Поставить задачу",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Поставить задачу": {
+      "main": [
+        [
+          {
+            "node": "Запросить запуск",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запросить запуск": {
+      "main": [
+        [
+          {
+            "node": "Читать состояние",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Читать состояние": {
+      "main": [
+        [
+          {
+            "node": "Задача остановилась?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Задача остановилась?": {
+      "main": [
+        [
+          {
+            "node": "Читать события Python",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Пауза перед опросом",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пауза перед опросом": {
+      "main": [
+        [
+          {
+            "node": "Читать состояние",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 2400
+  }
+}

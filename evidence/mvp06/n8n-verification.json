@@ -1,0 +1,75 @@
+{
+  "workflow_id": "aidpMvp05Flow2026",
+  "n8n_version": "2.50.7",
+  "first_cli_check": "Default task broker port was occupied; repeated with separate port 5689.",
+  "fresh_delivery": {
+    "status": "success",
+    "task_id": "a9091c6f6cbc43d5bd8f43b5f5b36652",
+    "start_activity": "queued",
+    "event_ids": [
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:1",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:2",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:3",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:4",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:5",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:6",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:7",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:8",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:9"
+    ],
+    "polls": 23,
+    "nodes": {
+      "Запуск оператором": 1,
+      "Идентификатор доставки": 1,
+      "Поставить задачу": 1,
+      "Запросить запуск": 1,
+      "Читать состояние": 23,
+      "Задача остановилась?": 23,
+      "Пауза перед опросом": 22,
+      "Читать события Python": 1,
+      "Планирование": 1,
+      "Ревью": 1,
+      "Разработка": 1,
+      "Возврат на доработку": 1,
+      "Тестирование": 1,
+      "Quality Gate": 1,
+      "Проверить итог тестов": 1,
+      "Ручная приёмка в консоли": 1
+    }
+  },
+  "repeated_delivery": {
+    "status": "success",
+    "task_id": "a9091c6f6cbc43d5bd8f43b5f5b36652",
+    "start_activity": "idle",
+    "event_ids": [
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:1",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:2",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:3",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:4",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:5",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:6",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:7",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:8",
+      "a9091c6f6cbc43d5bd8f43b5f5b36652:9"
+    ],
+    "polls": 1,
+    "nodes": {
+      "Запуск оператором": 1,
+      "Идентификатор доставки": 1,
+      "Поставить задачу": 1,
+      "Запросить запуск": 1,
+      "Читать состояние": 1,
+      "Задача остановилась?": 1,
+      "Читать события Python": 1,
+      "Планирование": 1,
+      "Ревью": 1,
+      "Разработка": 1,
+      "Возврат на доработку": 1,
+      "Тестирование": 1,
+      "Quality Gate": 1,
+      "Проверить итог тестов": 1,
+      "Ручная приёмка в консоли": 1
+    }
+  },
+  "total_tasks_after_redelivery": 4
+}

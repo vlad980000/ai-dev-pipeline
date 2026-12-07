@@ -1,0 +1,25 @@
+{
+  "snapshot": {
+    "sha": "2dd6cb263432fadb4908089fef44d8d13badfa02",
+    "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+  },
+  "verdict": {
+    "decision": "reject",
+    "evidence": [
+      "solution.py line 2: `return dict(profile)` copies all fields from the input profile",
+      "Requirement states only username and display_name should be exposed",
+      "qa-1 and qa-2 advisory tests both fail with status mismatch",
+      "No diff provided — the source has not been fixed"
+    ],
+    "defects": [
+      {
+        "id": "leak-all-profile-fields",
+        "severity": "high",
+        "description": "public_profile returns a shallow copy of the entire input dict via dict(profile), exposing every field (e.g., email, password_hash, api_key) instead of restricting output to only username and display_name.",
+        "location": "solution.py, line 2: `return dict(profile)`",
+        "required_fix": "Replace the body with a filtered dict that includes only the keys 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+      }
+    ]
+  },
+  "post_review_invariants": []
+}

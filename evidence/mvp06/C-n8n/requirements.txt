@@ -1,0 +1,1 @@
+Audit and fix public_profile(profile) in solution.py. Return a dict exposing only username and display_name when present. Never return any other profile fields. Do not mutate the input. Preserve the existing public-field behavior.
