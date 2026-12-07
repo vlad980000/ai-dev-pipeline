@@ -2,10 +2,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from .agents import AgentHarness, DevelopmentContext, InspectionContext, PlanningContext
+from .agents import AgentHarness, DevelopmentContext, InspectionContext, LLMError, PlanningContext
 from .git_snapshot import SnapshotError, inspect
 from .models import (
-    Approval, Development, Plan, ReviewResult, Settings, State, Task, TERMINAL, TestResult,
+    Approval, Defect, Development, Plan, ReviewResult, Settings, State, Task, TERMINAL, TestResult,
 )
 from .policy import InvalidTransition
 from .store import Store
@@ -21,14 +21,15 @@ class Orchestrator:
         self.harness = harness
         self.clock = clock
 
-    def create(self, request: str, repository: Path, settings: Settings | None = None) -> Task:
+    def create(self, request: str, repository: Path, settings: Settings | None = None,
+               *, architect_only: bool = False) -> Task:
         settings = settings or Settings()
         repository = repository.resolve()
         if repository == self.store.path.parent or repository in self.store.path.parents:
             raise ValueError("Store the database outside the task repository")
         task = Task(id=uuid4().hex, request=request, repository=str(repository),
                     deadline=self.clock() + timedelta(seconds=settings.timeout_seconds),
-                    settings=settings)
+                    settings=settings, architect_only=architect_only)
         self.store.create(task)
         return task
 
@@ -41,10 +42,14 @@ class Orchestrator:
         self.store._transition(task, next_task, f"revision-{next_task.revision}", reason)
         return next_task
 
-    def _repair(self, task: Task, defects: frozenset[str], reason: str) -> Task:
+    def _repair(self, task: Task, defects: frozenset[Defect | str], reason: str) -> Task:
+        details = tuple(sorted((item for item in defects if isinstance(item, Defect)),
+                               key=lambda item: (item.id, item.location, item.description,
+                                                 item.severity, item.required_fix)))
+        defects = frozenset(item.id if isinstance(item, Defect) else item for item in defects)
         history = (*task.defect_history, defects)
         updates = dict(development=None, tests=None, review=None, approval=None,
-                       feedback=tuple(sorted(defects)), defect_history=history)
+                       feedback=tuple(sorted(defects)), defect_details=details, defect_history=history)
         if task.cycle >= task.settings.max_cycles:
             return self._move(task, State.FAILED, f"Development cycle limit: {reason}", **updates)
         if any(defects & previous for previous in task.defect_history):
@@ -57,14 +62,15 @@ class Orchestrator:
         if task.state == State.CREATED:
             return self._move(task, State.PLANNING, "Planning started")
         if task.state == State.PLANNING:
-            plan = Plan.model_validate(self.harness.plan(PlanningContext(task.request)))
+            context = PlanningContext(task.request, task.id, task.deadline, Path(task.repository))
+            plan = Plan.model_validate(self.harness.plan(context))
             return self._move(task, State.DEVELOPING, "Plan recorded", plan=plan, cycle=1)
 
         repository = Path(task.repository)
         assert task.plan is not None
         if task.state == State.DEVELOPING:
             output = Development.model_validate(self.harness.develop(
-                DevelopmentContext(task.plan, repository, task.cycle, task.feedback)))
+                DevelopmentContext(task.plan, repository, task.cycle, task.feedback, task.defect_details)))
             if output.snapshot != inspect(repository):
                 return self._move(task, State.BLOCKED, "Developer snapshot does not match Git")
             return self._move(task, State.TESTING, "Development recorded", development=output)
@@ -99,11 +105,19 @@ class Orchestrator:
     def run(self, task_id: str) -> Task:
         with self.store.claim(task_id):
             task = self.store.get(task_id)
+            if task.state in {State.CREATED, State.PLANNING}:
+                if task.architect_only != getattr(self.harness, "live_architect", False):
+                    raise InvalidTransition("Task mode does not match the harness")
             while task.state not in TERMINAL and task.state != State.AWAITING_APPROVAL:
+                if task.architect_only and task.state == State.DEVELOPING:
+                    return task
                 try:
                     task = self._step(task)
                 except SnapshotError as exc:
                     task = self._snapshot_blocked(task, exc)
+                except LLMError as exc:
+                    target = State.FAILED if exc.code == "timeout" else State.BLOCKED
+                    task = self._move(task, target, f"LLM gateway: {exc.code}")
             if task.state == State.AWAITING_APPROVAL:
                 if self.clock() >= task.deadline:
                     return self._move(task, State.FAILED, "Task deadline exceeded")

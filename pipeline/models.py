@@ -1,3 +1,4 @@
+from typing import Annotated
 from datetime import datetime
 from enum import StrEnum
 
@@ -30,9 +31,12 @@ class Snapshot(Record):
     digest: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+PlanItem = Annotated[str, Field(pattern=r"\S")]
+
+
 class Plan(Record):
-    steps: tuple[str, ...] = Field(min_length=1)
-    acceptance: tuple[str, ...] = Field(min_length=1)
+    steps: tuple[PlanItem, ...] = Field(min_length=1)
+    acceptance: tuple[PlanItem, ...] = Field(min_length=1)
 
 
 class Development(Record):
@@ -40,9 +44,29 @@ class Development(Record):
     snapshot: Snapshot
 
 
+class Severity(StrEnum):
+    INFO = "info"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class Defect(Record):
+    id: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$")
+    severity: Severity
+    description: str = Field(pattern=r"\S")
+    location: str = Field(pattern=r"\S")
+    required_fix: str = Field(pattern=r"\S")
+
+
 class Assessment(Record):
     snapshot: Snapshot
-    defects: frozenset[str] = frozenset()
+    defects: frozenset[Defect | str] = frozenset()
+
+    @property
+    def defect_ids(self) -> frozenset[str]:
+        return frozenset(item.id if isinstance(item, Defect) else item for item in self.defects)
 
     @property
     def passed(self) -> bool:
@@ -84,6 +108,8 @@ class Task(Record):
     review: ReviewResult | None = None
     approval: Approval | None = None
     feedback: tuple[str, ...] = ()
+    defect_details: tuple[Defect, ...] = ()
+    architect_only: bool = False
     defect_history: tuple[frozenset[str], ...] = ()
 
 

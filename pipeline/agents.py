@@ -1,9 +1,12 @@
 from dataclasses import dataclass
 from enum import StrEnum
+from datetime import datetime
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, TypeVar
 
-from .models import Development, Plan, ReviewResult, Snapshot, TestResult
+from pydantic import BaseModel
+
+from .models import Defect, Development, Plan, ReviewResult, Snapshot, TestResult
 
 
 class Role(StrEnum):
@@ -27,13 +30,27 @@ ROLE_POLICIES = {
 }
 
 
+Schema = TypeVar("Schema", bound=BaseModel)
+
+
+class LLMError(RuntimeError):
+    def __init__(self, code: str, *, retryable: bool = False):
+        super().__init__(code)
+        self.code = code
+        self.retryable = retryable
+
+
 class LLMProvider(Protocol):
-    def generate(self, *, prompt: str, context: str, max_tokens: int) -> str: ...
+    def generate(self, *, task_id: str, deadline: datetime, prompt: str, context: str,
+                 schema: type[Schema], max_tokens: int) -> Schema: ...
 
 
 @dataclass(frozen=True)
 class PlanningContext:
     request: str
+    task_id: str
+    deadline: datetime
+    repository: Path
 
 
 @dataclass(frozen=True)
@@ -42,6 +59,7 @@ class DevelopmentContext:
     repository: Path
     cycle: int
     feedback: tuple[str, ...]
+    defect_details: tuple[Defect, ...] = ()
 
 
 @dataclass(frozen=True)
