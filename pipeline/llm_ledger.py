@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS llm_attempts (
     request_id TEXT NOT NULL,
     attempt INTEGER NOT NULL,
     model TEXT NOT NULL,
+    role TEXT,
     started_at TEXT NOT NULL,
     reserved INTEGER NOT NULL,
     charged INTEGER NOT NULL,
@@ -46,7 +47,12 @@ class LLMLedger:
     def __init__(self, store: Store):
         self.store = store
         with closing(store._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
             db.execute(SCHEMA)
+            columns = {row[1] for row in db.execute("PRAGMA table_info(llm_attempts)")}
+            if "role" not in columns:
+                db.execute("ALTER TABLE llm_attempts ADD COLUMN role TEXT")
+            db.commit()
 
     @staticmethod
     def _charged(db, task_id: str) -> int:
@@ -60,7 +66,8 @@ class LLMLedger:
             return max(0, self.store.get(task_id).settings.token_budget - self._charged(db, task_id))
 
     def reserve(self, task_id: str, request_id: str, attempt: int, model: str,
-                minimum: int) -> tuple[int, int] | None:
+                minimum: int, *, role: str | None = None,
+                role_budget: int | None = None) -> tuple[int, int] | None:
         with closing(self.store._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT body FROM tasks WHERE id = ?", (task_id,)).fetchone()
@@ -68,14 +75,20 @@ class LLMLedger:
                 raise KeyError(task_id)
             budget = Task.model_validate_json(row[0]).settings.token_budget
             remaining = budget - self._charged(db, task_id)
+            if role is not None and role_budget is not None:
+                spent = db.execute(
+                    "SELECT COALESCE(SUM(charged), 0) FROM llm_attempts WHERE task_id = ? AND role = ?",
+                    (task_id, role),
+                ).fetchone()[0]
+                remaining = min(remaining, role_budget - spent)
             if remaining < minimum:
                 return None
             # Hold the entire balance so unknown usage and interrupted requests fail closed.
             cursor = db.execute(
                 """INSERT INTO llm_attempts
-                   (task_id, request_id, attempt, model, started_at, reserved, charged, outcome)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, 'reserved')""",
-                (task_id, request_id, attempt, model, datetime.now(timezone.utc).isoformat(),
+                   (task_id, request_id, attempt, model, role, started_at, reserved, charged, outcome)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'reserved')""",
+                (task_id, request_id, attempt, model, role, datetime.now(timezone.utc).isoformat(),
                  remaining, remaining),
             )
             db.commit()
@@ -97,7 +110,7 @@ class LLMLedger:
         with closing(self.store._connect()) as db:
             db.row_factory = Row
             attempts = [dict(row) for row in db.execute(
-                """SELECT request_id, attempt, model, started_at, outcome, latency_seconds,
+                """SELECT request_id, attempt, model, role, started_at, outcome, latency_seconds,
                    reserved, charged, prompt_tokens, completion_tokens, total_tokens
                    FROM llm_attempts WHERE task_id = ? ORDER BY id""", (task_id,),
             )]

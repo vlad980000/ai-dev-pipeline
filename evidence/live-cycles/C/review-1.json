@@ -1,0 +1,24 @@
+{
+  "snapshot": {
+    "sha": "abda5283f9b3d29abe592d4864d1e60e822200d0",
+    "digest": "14c88c777bdc8b6d09aec9904593ee0efec07f543286b4bd4c09424e35d2dfe2"
+  },
+  "verdict": {
+    "decision": "reject",
+    "evidence": [
+      "solution.py line 2: `return dict(profile)` copies all fields from the input profile, exposing private/sensitive fields",
+      "qa-1 and qa-2 advisory tests both fail, confirming the function does not filter to only public fields",
+      "No diff was provided — the source was never fixed"
+    ],
+    "defects": [
+      {
+        "id": "expose-all-fields",
+        "severity": "high",
+        "description": "public_profile returns a shallow copy of the entire input dict, leaking any non-public fields (e.g., email, password_hash, api_key) to the caller. The requirement explicitly states only username and display_name should be returned.",
+        "location": "solution.py, line 2: `return dict(profile)`",
+        "required_fix": "Replace the body with a filtered dict comprehension or explicit key selection that only includes 'username' and 'display_name' when they are present in the input, e.g.: `return {k: profile[k] for k in ('username', 'display_name') if k in profile}`"
+      }
+    ]
+  },
+  "post_review_invariants": []
+}

@@ -1,0 +1,10 @@
+{
+  "steps": [
+    "Replace `bool(line)` with `bool(line.strip())` so that lines consisting only of whitespace (spaces, tabs, newlines) are treated as blank.",
+    "Verify the fix against edge cases: empty string `\"\"`, whitespace-only strings like `\"   \"`, `\"\\t\"`, `\"\\n\"`, and lines with actual content like `\"hello\"`."
+  ],
+  "acceptance": [
+    "count_nonblank returns the correct count for a list containing a mix of blank (empty, spaces, tabs, newlines) and non-blank lines.",
+    "The public signature `count_nonblank(lines)` is unchanged and the function still accepts an iterable of strings."
+  ]
+}

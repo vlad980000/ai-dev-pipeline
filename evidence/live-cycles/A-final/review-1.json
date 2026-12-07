@@ -1,0 +1,19 @@
+{
+  "snapshot": {
+    "sha": "ae515edee6c65575d1d3ed6d29f6abc9bba89556",
+    "digest": "237297f8d659600781ee611bbe19ec4c1326d55efe532daa228cce40444c66df"
+  },
+  "verdict": {
+    "decision": "approve",
+    "evidence": [
+      "solution.py lines 17-21: ASCII-only lowering via `\"A\" <= ch <= \"Z\"` check, no Unicode case conversion applied",
+      "solution.py line 24: `re.sub(r\"[^a-zA-Z0-9]\", \"-\", result)` treats all non-ASCII code points as separators",
+      "solution.py lines 27-28: consecutive hyphens collapsed with `re.sub(r\"-+\", \"-\", result)`",
+      "solution.py line 31: edge hyphens stripped with `result.strip(\"-\")`",
+      "Only `re` from the standard library is imported",
+      "All 5 mandatory tests and 2 QA advisory tests passed"
+    ],
+    "defects": []
+  },
+  "post_review_invariants": []
+}

@@ -1,0 +1,68 @@
+{
+  "snapshot": {
+    "sha": "9ede5ad5e1b5174f275c8f0c1384801b35d9b2e8",
+    "digest": "a24abf19d9f711dfc50b2657a59f72101e4b436ced8cecee1ddb1286bb9a9357"
+  },
+  "mandatory": [
+    {
+      "id": "whitespace",
+      "status": "mismatch",
+      "passed": false
+    },
+    {
+      "id": "empty",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "words",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "qa": {
+    "analysis": "The 'whitespace' test failed, indicating the function does not correctly handle lines that contain only whitespace characters (spaces, tabs, newlines). The 'empty' and 'words' tests pass, so basic empty-string and normal-word-line handling works. I need to propose tests that specifically target whitespace-only lines to verify the fix.",
+    "scenarios": [
+      {
+        "arguments": [
+          [
+            "",
+            " ",
+            "\\t",
+            "\\n",
+            "hello",
+            "  world  ",
+            "a"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "arguments": [
+          [
+            "   ",
+            "\\t\\t",
+            "\\n\\n",
+            "  a  ",
+            "  ",
+            "b",
+            ""
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "advisory": [
+    {
+      "id": "qa-1",
+      "status": "mismatch",
+      "passed": false
+    },
+    {
+      "id": "qa-2",
+      "status": "mismatch",
+      "passed": false
+    }
+  ]
+}

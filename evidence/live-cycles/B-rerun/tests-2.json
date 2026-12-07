@@ -1,0 +1,68 @@
+{
+  "snapshot": {
+    "sha": "e0a55b6758ab932b9343db6d12168a134abc756c",
+    "digest": "3a04f3e93d5300e27d2a58f5a740c5a021d4c1a0fc87644052ce751955a8c344"
+  },
+  "mandatory": [
+    {
+      "id": "whitespace",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "empty",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "words",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "qa": {
+    "analysis": "All three existing tests (whitespace, empty, words) passed. The function appears to correctly handle basic cases. I should propose edge-case tests that probe boundary conditions: a mix of blank and non-blank lines to verify counting logic, and lines with only mixed whitespace characters (tabs, spaces, newlines) to ensure they are all treated as blank.",
+    "scenarios": [
+      {
+        "arguments": [
+          [
+            "hello",
+            "",
+            "world",
+            "   ",
+            "\t",
+            "foo",
+            "\n"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "arguments": [
+          [
+            "  \t  ",
+            " \t\n",
+            "\t\t",
+            "a",
+            "  b  ",
+            "\t"
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "advisory": [
+    {
+      "id": "qa-1",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "qa-2",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "advisory_not_run": 0
+}

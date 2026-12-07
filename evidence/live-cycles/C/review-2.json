@@ -1,0 +1,23 @@
+{
+  "snapshot": {
+    "sha": "abda5283f9b3d29abe592d4864d1e60e822200d0",
+    "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+  },
+  "verdict": {
+    "decision": "approve",
+    "evidence": [
+      "solution.py line 2: dict comprehension filters to only 'username' and 'display_name' keys, preventing leakage of other fields",
+      "solution.py line 2: 'if k in profile' guard ensures missing fields are handled without KeyError",
+      "solution.py line 2: new dict is constructed via comprehension, so input profile is never mutated",
+      "All mandatory and QA advisory tests passed"
+    ],
+    "defects": []
+  },
+  "post_review_invariants": [
+    {
+      "id": "public-allowlist",
+      "status": "passed",
+      "passed": true
+    }
+  ]
+}

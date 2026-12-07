@@ -1,0 +1,64 @@
+{
+  "snapshot": {
+    "sha": "abda5283f9b3d29abe592d4864d1e60e822200d0",
+    "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+  },
+  "mandatory": [
+    {
+      "id": "public-fields",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "missing-fields",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "qa": {
+    "analysis": "Both mandatory tests (public-fields and missing-fields) passed. The function correctly exposes only username and display_name when present, and handles missing fields. I'll propose two small independent tests: one verifying that sensitive fields are never leaked, and one verifying the input dict is not mutated.",
+    "scenarios": [
+      {
+        "arguments": [
+          {
+            "username": "alice",
+            "display_name": "Alice",
+            "email": "alice@secret.com",
+            "password": "hunter2",
+            "role": "admin"
+          }
+        ],
+        "expected": {
+          "username": "alice",
+          "display_name": "Alice"
+        }
+      },
+      {
+        "arguments": [
+          {
+            "username": "bob",
+            "email": "bob@secret.com",
+            "password": "p@ss",
+            "role": "admin",
+            "bio": "hello"
+          }
+        ],
+        "expected": {
+          "username": "bob"
+        }
+      }
+    ]
+  },
+  "advisory": [
+    {
+      "id": "qa-1",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "qa-2",
+      "status": "passed",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "snapshot": {
+    "sha": "e0a55b6758ab932b9343db6d12168a134abc756c",
+    "digest": "3a04f3e93d5300e27d2a58f5a740c5a021d4c1a0fc87644052ce751955a8c344"
+  },
+  "verdict": {
+    "decision": "approve",
+    "evidence": [
+      "solution.py line 2: changed from `bool(line)` to `bool(line.strip())`, correctly treating whitespace-only strings as blank",
+      "All 3 mandatory tests passed (whitespace, empty, words)",
+      "All 2 QA advisory tests passed (qa-1, qa-2)",
+      "`str.strip()` removes spaces, tabs, newlines, and other whitespace, satisfying the requirement that only lines with at least one non-whitespace character are counted"
+    ],
+    "defects": []
+  },
+  "post_review_invariants": []
+}

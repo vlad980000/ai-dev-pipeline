@@ -1,0 +1,1 @@
+Fix count_nonblank(lines) in solution.py. Count only lines containing at least one non-whitespace character. Empty strings, spaces, tabs and newlines count as blank.

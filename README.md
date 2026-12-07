@@ -27,3 +27,5 @@ python3 -m venv .venv
 [Требования](REQUIREMENTS.md) · [Архитектура](ARCHITECTURE.md) · [Этапы](TASKS.md) · [Статус](STATUS.md) · [Передача](HANDOFF.md) · [Решения](DECISIONS.md)
 
 Для живого прогона только Architect через oMLX см. [инструкции](HANDOFF.md#живой-architect).
+
+Сквозной прогон с Qwen и Docker запускается отдельно. См. [инструкции живого цикла](HANDOFF.md#сквозной-живой-цикл).

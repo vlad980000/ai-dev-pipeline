@@ -110,6 +110,7 @@ class Task(Record):
     feedback: tuple[str, ...] = ()
     defect_details: tuple[Defect, ...] = ()
     architect_only: bool = False
+    live_cycle: bool = False
     defect_history: tuple[frozenset[str], ...] = ()
 
 

@@ -1,0 +1,12 @@
+{
+  "steps": [
+    "Create solution.py with a slugify(text) function that lowercases the input, replaces runs of non-ASCII-alphanumeric characters with a single hyphen, and strips leading/trailing hyphens.",
+    "Ensure slugify returns an empty string for punctuation-only or empty input, and uses only the Python standard library (e.g., re module).",
+    "Verify edge cases: multiple consecutive special characters collapse to one hyphen, mixed case is lowered, and Unicode non-ASCII letters are treated as non-alphanumeric."
+  ],
+  "acceptance": [
+    "slugify('Hello World') returns 'hello-world'",
+    "slugify('  !!!  ') returns '' and slugify('a--b') returns 'a-b'",
+    "solution.py imports only from the Python standard library and contains no third-party dependencies."
+  ]
+}

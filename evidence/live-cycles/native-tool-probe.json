@@ -1,0 +1,8 @@
+{
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "http_status": 200,
+  "finish_reason": "tool_calls",
+  "tool": "list_files",
+  "arguments": {},
+  "scope": "Single forced native call; live workflow uses the validated JSON protocol."
+}

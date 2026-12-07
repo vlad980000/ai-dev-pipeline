@@ -34,10 +34,11 @@ Schema = TypeVar("Schema", bound=BaseModel)
 
 
 class LLMError(RuntimeError):
-    def __init__(self, code: str, *, retryable: bool = False):
+    def __init__(self, code: str, *, retryable: bool = False, detail: str = ""):
         super().__init__(code)
         self.code = code
         self.retryable = retryable
+        self.detail = detail
 
 
 class LLMProvider(Protocol):

@@ -1,0 +1,57 @@
+{
+  "snapshot": {
+    "sha": "5a11922333e399751e625785ac098c8ece17174c",
+    "digest": "47a9e1d97b13703a2e1af1e74d658635eaa8aa60ef1b124d91306cea419ac0ef"
+  },
+  "mandatory": [
+    {
+      "id": "words",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "punctuation",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "digits",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "ascii",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "qa": {
+    "analysis": "All four mandatory tests (words, punctuation, digits, ascii) passed. I will propose two independent edge-case tests: one for empty/whitespace-only input (should return empty string) and one for a string with multiple consecutive non-alphanumeric characters that should collapse into a single hyphen.",
+    "scenarios": [
+      {
+        "arguments": [
+          "   "
+        ],
+        "expected": ""
+      },
+      {
+        "arguments": [
+          "a---b"
+        ],
+        "expected": "a-b"
+      }
+    ]
+  },
+  "advisory": [
+    {
+      "id": "qa-1",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "qa-2",
+      "status": "passed",
+      "passed": true
+    }
+  ]
+}

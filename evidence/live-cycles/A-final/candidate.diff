@@ -1,0 +1,37 @@
+diff --git a/solution.py b/solution.py
+new file mode 100644
+index 0000000..25e142d
+--- /dev/null
++++ b/solution.py
+@@ -0,0 +1,31 @@
++import re
++
++
++def slugify(text):
++    """Convert a string to a slug.
++
++    - Lowercases only ASCII A-Z characters.
++    - Treats every non-alphanumeric character (including non-ASCII code points)
++      as a separator.
++    - Collapses consecutive separators into a single hyphen.
++    - Strips leading and trailing hyphens.
++    - Returns empty string for punctuation-only or empty input.
++    """
++    # Lowercase only ASCII A-Z, leaving all other characters untouched
++    result = ""
++    for ch in text:
++        if "A" <= ch <= "Z":
++            result += chr(ord(ch) + 32)
++        else:
++            result += ch
++
++    # Replace every non-alphanumeric character with a hyphen
++    result = re.sub(r"[^a-zA-Z0-9]", "-", result)
++
++    # Collapse consecutive hyphens into one
++    result = re.sub(r"-+", "-", result)
++
++    # Strip leading and trailing hyphens
++    result = result.strip("-")
++
++    return result

@@ -1,0 +1,63 @@
+{
+  "snapshot": {
+    "sha": "ae515edee6c65575d1d3ed6d29f6abc9bba89556",
+    "digest": "237297f8d659600781ee611bbe19ec4c1326d55efe532daa228cce40444c66df"
+  },
+  "mandatory": [
+    {
+      "id": "words",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "punctuation",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "digits",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "ascii",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "unicode-casefold",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "qa": {
+    "analysis": "All five mandatory tests passed, covering basic word slugification, punctuation handling, digits, ASCII-only lowering, and Unicode case-folding. The implementation appears solid. I should propose edge-case tests that probe boundary conditions not yet covered: (1) an empty string input which should return an empty string, and (2) a string that is entirely separators/punctuation (e.g., '---') which should also return an empty string after stripping edge hyphens and collapsing runs.",
+    "scenarios": [
+      {
+        "arguments": [
+          ""
+        ],
+        "expected": ""
+      },
+      {
+        "arguments": [
+          "---"
+        ],
+        "expected": ""
+      }
+    ]
+  },
+  "advisory": [
+    {
+      "id": "qa-1",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "id": "qa-2",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "advisory_not_run": 0
+}

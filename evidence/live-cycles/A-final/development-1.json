@@ -1,0 +1,7 @@
+{
+  "summary": "Created solution.py with a slugify function that lowercases only ASCII A-Z, treats all non-alphanumeric characters (including non-ASCII) as separators, collapses separator runs to one hyphen, strips edge hyphens, and returns empty string for punctuation-only or empty input.",
+  "snapshot": {
+    "sha": "ae515edee6c65575d1d3ed6d29f6abc9bba89556",
+    "digest": "237297f8d659600781ee611bbe19ec4c1326d55efe532daa228cce40444c66df"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "steps": [
+    "Create solution.py with a slugify(text) function that first lowercases only ASCII A-Z characters (leaving all non-ASCII code points untouched), then replaces every non-alphanumeric character (including non-ASCII code points, spaces, punctuation, and underscores) with a hyphen separator.",
+    "In slugify, collapse consecutive hyphens into a single hyphen, strip leading and trailing hyphens, and return the resulting string (which will be empty for punctuation-only or empty input).",
+    "Use only the Python standard library (e.g., `re` module) — no third-party packages."
+  ],
+  "acceptance": [
+    "slugify('Hello World') returns 'hello-world'; slugify('ABC') returns 'abc'; slugify('aBc') returns 'abc'.",
+    "slugify('  --  ') returns ''; slugify('café') returns 'caf' (é is non-ASCII and treated as a separator, stripped at edge); slugify('Ünïcödé') returns '' (all non-ASCII treated as separators, collapsed and stripped).",
+    "slugify('foo---bar') returns 'foo-bar'; slugify('hello, world!') returns 'hello-world'; function uses no imports outside the standard library."
+  ]
+}

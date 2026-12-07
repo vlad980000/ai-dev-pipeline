@@ -1,0 +1,30 @@
+{
+  "scenario": "B",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "roles": {
+    "architect": {
+      "budget": 14000,
+      "max_tokens": 512,
+      "thinking": false,
+      "timeout": 100
+    },
+    "developer": {
+      "budget": 14000,
+      "max_tokens": 512,
+      "thinking": false,
+      "timeout": 100
+    },
+    "qa": {
+      "budget": 14000,
+      "max_tokens": 512,
+      "thinking": false,
+      "timeout": 100
+    },
+    "reviewer": {
+      "budget": 14000,
+      "max_tokens": 512,
+      "thinking": false,
+      "timeout": 100
+    }
+  }
+}

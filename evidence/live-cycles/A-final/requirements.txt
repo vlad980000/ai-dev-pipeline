@@ -1,0 +1,1 @@
+Implement slugify(text) in solution.py. Lowercase only ASCII A-Z. Treat every non-ASCII code point and other separator as a separator before any Unicode case conversion. Collapse separator runs to one hyphen, strip edge hyphens, and return empty for punctuation-only input. Use only the Python standard library.

@@ -1,0 +1,224 @@
+{
+  "task": {
+    "id": "81004dffe6954e8f9ba4406ad2cf50af",
+    "request": "Implement slugify(text) in solution.py. Lowercase only ASCII A-Z. Treat every non-ASCII code point and other separator as a separator before any Unicode case conversion. Collapse separator runs to one hyphen, strip edge hyphens, and return empty for punctuation-only input. Use only the Python standard library.",
+    "repository": "candidate",
+    "deadline": "2026-12-07T16:23:06.350329Z",
+    "settings": {
+      "timeout_seconds": 1200,
+      "token_budget": 40000,
+      "max_cycles": 5
+    },
+    "state": "AWAITING_APPROVAL",
+    "revision": 6,
+    "cycle": 1,
+    "plan": {
+      "steps": [
+        "Create solution.py with a slugify(text) function that first lowercases only ASCII A-Z characters (leaving all non-ASCII code points untouched), then replaces every non-alphanumeric character (including non-ASCII code points, spaces, punctuation, and underscores) with a hyphen separator.",
+        "In slugify, collapse consecutive hyphens into a single hyphen, strip leading and trailing hyphens, and return the resulting string (which will be empty for punctuation-only or empty input).",
+        "Use only the Python standard library (e.g., `re` module) — no third-party packages."
+      ],
+      "acceptance": [
+        "slugify('Hello World') returns 'hello-world'; slugify('ABC') returns 'abc'; slugify('aBc') returns 'abc'.",
+        "slugify('  --  ') returns ''; slugify('café') returns 'caf' (é is non-ASCII and treated as a separator, stripped at edge); slugify('Ünïcödé') returns '' (all non-ASCII treated as separators, collapsed and stripped).",
+        "slugify('foo---bar') returns 'foo-bar'; slugify('hello, world!') returns 'hello-world'; function uses no imports outside the standard library."
+      ]
+    },
+    "development": {
+      "summary": "Created solution.py with a slugify function that lowercases only ASCII A-Z, treats all non-alphanumeric characters (including non-ASCII) as separators, collapses separator runs to one hyphen, strips edge hyphens, and returns empty string for punctuation-only or empty input.",
+      "snapshot": {
+        "sha": "ae515edee6c65575d1d3ed6d29f6abc9bba89556",
+        "digest": "237297f8d659600781ee611bbe19ec4c1326d55efe532daa228cce40444c66df"
+      }
+    },
+    "tests": {
+      "snapshot": {
+        "sha": "ae515edee6c65575d1d3ed6d29f6abc9bba89556",
+        "digest": "237297f8d659600781ee611bbe19ec4c1326d55efe532daa228cce40444c66df"
+      },
+      "defects": [],
+      "checks": [
+        "words",
+        "punctuation",
+        "digits",
+        "ascii",
+        "unicode-casefold"
+      ]
+    },
+    "review": {
+      "snapshot": {
+        "sha": "ae515edee6c65575d1d3ed6d29f6abc9bba89556",
+        "digest": "237297f8d659600781ee611bbe19ec4c1326d55efe532daa228cce40444c66df"
+      },
+      "defects": [],
+      "findings": [
+        "solution.py lines 17-21: ASCII-only lowering via `\"A\" <= ch <= \"Z\"` check, no Unicode case conversion applied",
+        "solution.py line 24: `re.sub(r\"[^a-zA-Z0-9]\", \"-\", result)` treats all non-ASCII code points as separators",
+        "solution.py lines 27-28: consecutive hyphens collapsed with `re.sub(r\"-+\", \"-\", result)`",
+        "solution.py line 31: edge hyphens stripped with `result.strip(\"-\")`",
+        "Only `re` from the standard library is imported",
+        "All 5 mandatory tests and 2 QA advisory tests passed"
+      ]
+    },
+    "approval": null,
+    "feedback": [],
+    "defect_details": [],
+    "architect_only": false,
+    "live_cycle": true,
+    "defect_history": []
+  },
+  "iterations": 1,
+  "elapsed_seconds_this_run": 110.05541845799962,
+  "usage_by_role": {
+    "architect": {
+      "charged": 518,
+      "requests": 1,
+      "reported_tokens": 518,
+      "unknown_usage": 0
+    },
+    "developer": {
+      "charged": 842,
+      "requests": 1,
+      "reported_tokens": 842,
+      "unknown_usage": 0
+    },
+    "qa": {
+      "charged": 399,
+      "requests": 1,
+      "reported_tokens": 399,
+      "unknown_usage": 0
+    },
+    "reviewer": {
+      "charged": 1215,
+      "requests": 1,
+      "reported_tokens": 1215,
+      "unknown_usage": 0
+    }
+  },
+  "metrics": {
+    "requests_reserved": 4,
+    "requests_finished": 4,
+    "retries": 0,
+    "validation_errors": 0,
+    "remaining_tokens": 37026,
+    "attempts": [
+      {
+        "request_id": "dc34f21b9b6a4910888a7c3f14f7a7d2",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "architect",
+        "started_at": "2026-12-07T16:03:06.396049+00:00",
+        "outcome": "ok",
+        "latency_seconds": 25.06311220799762,
+        "reserved": 14000,
+        "charged": 518,
+        "prompt_tokens": 264,
+        "completion_tokens": 254,
+        "total_tokens": 518,
+        "completion_tokens_per_second_e2e": 10.134415785719892
+      },
+      {
+        "request_id": "f77f0a6d41f8445daa8c27ff0a3e8bbb",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "developer",
+        "started_at": "2026-12-07T16:03:31.552797+00:00",
+        "outcome": "ok",
+        "latency_seconds": 32.55183074999877,
+        "reserved": 14000,
+        "charged": 842,
+        "prompt_tokens": 503,
+        "completion_tokens": 339,
+        "total_tokens": 842,
+        "completion_tokens_per_second_e2e": 10.414160807223194
+      },
+      {
+        "request_id": "5456674ba0ac42a5a3c23946de3e3a40",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "qa",
+        "started_at": "2026-12-07T16:04:16.338115+00:00",
+        "outcome": "ok",
+        "latency_seconds": 13.733049250000477,
+        "reserved": 14000,
+        "charged": 399,
+        "prompt_tokens": 281,
+        "completion_tokens": 118,
+        "total_tokens": 399,
+        "completion_tokens_per_second_e2e": 8.592410749564296
+      },
+      {
+        "request_id": "f90fb4bffd76430ab50ccd9ab06a776f",
+        "attempt": 1,
+        "model": "Qwen4-35B-A3B-oQ4e-mtp",
+        "role": "reviewer",
+        "started_at": "2026-12-07T16:04:34.690488+00:00",
+        "outcome": "ok",
+        "latency_seconds": 21.385280665999744,
+        "reserved": 14000,
+        "charged": 1215,
+        "prompt_tokens": 1059,
+        "completion_tokens": 156,
+        "total_tokens": 1215,
+        "completion_tokens_per_second_e2e": 7.29473708745955
+      }
+    ]
+  },
+  "elapsed_seconds_since_first_transition": 109.943876,
+  "events": [
+    {
+      "task_id": "81004dffe6954e8f9ba4406ad2cf50af",
+      "delivery_id": "revision-1",
+      "revision": 1,
+      "source": "CREATED",
+      "target": "PLANNING",
+      "timestamp": "2026-12-07T16:03:06.394016Z",
+      "reason": "Planning started"
+    },
+    {
+      "task_id": "81004dffe6954e8f9ba4406ad2cf50af",
+      "delivery_id": "revision-2",
+      "revision": 2,
+      "source": "PLANNING",
+      "target": "DEVELOPING",
+      "timestamp": "2026-12-07T16:03:31.467414Z",
+      "reason": "Plan recorded"
+    },
+    {
+      "task_id": "81004dffe6954e8f9ba4406ad2cf50af",
+      "delivery_id": "revision-3",
+      "revision": 3,
+      "source": "DEVELOPING",
+      "target": "TESTING",
+      "timestamp": "2026-12-07T16:04:04.270967Z",
+      "reason": "Development recorded"
+    },
+    {
+      "task_id": "81004dffe6954e8f9ba4406ad2cf50af",
+      "delivery_id": "revision-4",
+      "revision": 4,
+      "source": "TESTING",
+      "target": "REVIEWING",
+      "timestamp": "2026-12-07T16:04:34.606516Z",
+      "reason": "Tests passed"
+    },
+    {
+      "task_id": "81004dffe6954e8f9ba4406ad2cf50af",
+      "delivery_id": "revision-5",
+      "revision": 5,
+      "source": "REVIEWING",
+      "target": "QUALITY_GATE",
+      "timestamp": "2026-12-07T16:04:56.191233Z",
+      "reason": "Review passed"
+    },
+    {
+      "task_id": "81004dffe6954e8f9ba4406ad2cf50af",
+      "delivery_id": "revision-6",
+      "revision": 6,
+      "source": "QUALITY_GATE",
+      "target": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-07T16:04:56.253915Z",
+      "reason": "Quality gate passed"
+    }
+  ]
+}

@@ -21,7 +21,8 @@ Schema = TypeVar("Schema", bound=BaseModel)
 
 class OpenAICompatibleProvider:
     def __init__(self, ledger: LLMLedger, *, model: str, endpoint: str = OMLX_ENDPOINT,
-                 api_key: str | None = None, timeout: float = 90, retries: int = 1):
+                 api_key: str | None = None, timeout: float = 90, retries: int = 1,
+                 role: str | None = None, role_budget: int | None = None, thinking: bool = False):
         if endpoint not in REGISTERED_ENDPOINTS:
             raise ValueError("Endpoint is not registered")
         if not model.strip() or not 0 < timeout <= 600 or not 0 <= retries <= 2:
@@ -32,6 +33,9 @@ class OpenAICompatibleProvider:
         self._api_key = api_key
         self.timeout = timeout
         self.retries = retries
+        self.role = role
+        self.role_budget = role_budget
+        self.thinking = thinking
 
     async def _send(self, payload: dict, timeout: float) -> bytes:
         if self.endpoint not in REGISTERED_ENDPOINTS:
@@ -75,13 +79,16 @@ class OpenAICompatibleProvider:
         if max_tokens <= 0:
             raise ValueError("max_tokens must be positive")
         request_id = uuid4().hex
+        correction = ""
         for attempt in range(1, self.retries + 2):
             time_left = (deadline - datetime.now(timezone.utc)).total_seconds()
             if time_left <= 0:
                 raise LLMError("timeout")
             # Admission headroom for the text and provider chat template. This is not a token count.
-            headroom = len(prompt.encode()) + len(context.encode()) + 512
-            reservation = self.ledger.reserve(task_id, request_id, attempt, self.model, headroom + max_tokens)
+            system = prompt + correction
+            headroom = len(system.encode()) + len(context.encode()) + 512
+            reservation = self.ledger.reserve(task_id, request_id, attempt, self.model, headroom + max_tokens,
+                                              role=self.role, role_budget=self.role_budget)
             if reservation is None:
                 raise LLMError("budget_exhausted")
             attempt_id, reserved = reservation
@@ -92,12 +99,12 @@ class OpenAICompatibleProvider:
             try:
                 payload = {
                     "model": self.model,
-                    "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": context}],
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": context}],
                     "response_format": {"type": "json_object"},
                     "max_tokens": max_tokens,
                     "temperature": 0,
                     "stream": False,
-                    "chat_template_kwargs": {"enable_thinking": False},
+                    "chat_template_kwargs": {"enable_thinking": self.thinking},
                 }
                 time_left = (deadline - datetime.now(timezone.utc)).total_seconds()
                 if time_left <= 0:
@@ -116,6 +123,10 @@ class OpenAICompatibleProvider:
                 outcome = exc.code
                 if not exc.retryable or usage is None or attempt > self.retries:
                     raise
+                correction = (
+                    "\nYour previous response failed validation. Correct these schema errors: "
+                    + (exc.detail or exc.code) + ". Return one JSON object only."
+                )
             finally:
                 self.ledger.finish(attempt_id, outcome, latency if latency is not None else monotonic() - start, usage)
         raise AssertionError("Unreachable retry state")
@@ -151,9 +162,12 @@ class OpenAICompatibleProvider:
             if not isinstance(content, str):
                 raise ValueError("Expected text content")
         except (KeyError, IndexError, TypeError, ValueError) as exc:
-            raise LLMError("invalid_schema", retryable=True) from exc
+            raise LLMError("invalid_schema", retryable=True, detail="Invalid or incomplete chat message") from exc
         try:
             return schema.model_validate_json(content, strict=True)
         except ValidationError as exc:
             code = "invalid_json" if any(item["type"] == "json_invalid" for item in exc.errors()) else "invalid_schema"
-            raise LLMError(code, retryable=True) from exc
+            problems = exc.errors(include_url=False, include_context=False, include_input=False)
+            # Use only schema-declared types and field names, never untrusted error input.
+            types = ", ".join(sorted({item["type"] for item in problems}))
+            raise LLMError(code, retryable=True, detail=types) from exc

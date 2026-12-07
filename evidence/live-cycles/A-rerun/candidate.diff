@@ -1,0 +1,24 @@
+diff --git a/solution.py b/solution.py
+new file mode 100644
+index 0000000..b0b9407
+--- /dev/null
++++ b/solution.py
+@@ -0,0 +1,18 @@
++import re
++
++
++def slugify(text: str) -> str:
++    """Convert a string to a URL-friendly slug.
++
++    - Lowercases the input.
++    - Replaces runs of non-ASCII-alphanumeric characters with a single hyphen.
++    - Strips leading and trailing hyphens.
++    - Returns an empty string for punctuation-only or empty input.
++    """
++    # Lowercase the text
++    text = text.lower()
++    # Replace any run of characters that are not ASCII letters or digits with a single hyphen
++    text = re.sub(r'[^a-z0-9]+', '-', text)
++    # Strip leading and trailing hyphens
++    text = text.strip('-')
++    return text

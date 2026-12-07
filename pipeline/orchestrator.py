@@ -22,14 +22,14 @@ class Orchestrator:
         self.clock = clock
 
     def create(self, request: str, repository: Path, settings: Settings | None = None,
-               *, architect_only: bool = False) -> Task:
+               *, architect_only: bool = False, live_cycle: bool = False) -> Task:
         settings = settings or Settings()
         repository = repository.resolve()
         if repository == self.store.path.parent or repository in self.store.path.parents:
             raise ValueError("Store the database outside the task repository")
         task = Task(id=uuid4().hex, request=request, repository=str(repository),
                     deadline=self.clock() + timedelta(seconds=settings.timeout_seconds),
-                    settings=settings, architect_only=architect_only)
+                    settings=settings, architect_only=architect_only, live_cycle=live_cycle)
         self.store.create(task)
         return task
 
@@ -105,6 +105,9 @@ class Orchestrator:
     def run(self, task_id: str) -> Task:
         with self.store.claim(task_id):
             task = self.store.get(task_id)
+            if task.state not in TERMINAL and task.state != State.AWAITING_APPROVAL:
+                if task.live_cycle != getattr(self.harness, "live_cycle", False):
+                    raise InvalidTransition("Task mode does not match the harness")
             if task.state in {State.CREATED, State.PLANNING}:
                 if task.architect_only != getattr(self.harness, "live_architect", False):
                     raise InvalidTransition("Task mode does not match the harness")

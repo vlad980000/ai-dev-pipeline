@@ -1,0 +1,7 @@
+{
+  "summary": "Replace `bool(line)` with `bool(line.strip())` so that whitespace-only lines (spaces, tabs, newlines) are correctly treated as blank.",
+  "snapshot": {
+    "sha": "9ede5ad5e1b5174f275c8f0c1384801b35d9b2e8",
+    "digest": "3a04f3e93d5300e27d2a58f5a740c5a021d4c1a0fc87644052ce751955a8c344"
+  }
+}

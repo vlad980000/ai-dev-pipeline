@@ -1,0 +1,18 @@
+[
+  {
+    "stage": "QA",
+    "scenario": "B",
+    "error": "too_long",
+    "field": "scenarios",
+    "received": 3,
+    "limit_at_probe": 2
+  },
+  {
+    "stage": "Reviewer",
+    "scenario": "A",
+    "error": "too_long",
+    "field": "evidence",
+    "received": 6,
+    "limit_at_probe": 5
+  }
+]

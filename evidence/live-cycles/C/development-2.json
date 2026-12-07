@@ -1,0 +1,7 @@
+{
+  "summary": "Fix public_profile to only expose 'username' and 'display_name' keys, filtering out all other fields.",
+  "snapshot": {
+    "sha": "abda5283f9b3d29abe592d4864d1e60e822200d0",
+    "digest": "5e7376b24b6e014603c96ffec0e02aa0ec8a6acd183b1325978ec411f5eddd12"
+  }
+}
